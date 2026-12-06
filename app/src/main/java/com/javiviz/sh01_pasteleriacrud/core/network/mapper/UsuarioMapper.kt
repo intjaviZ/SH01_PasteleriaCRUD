@@ -11,5 +11,7 @@ fun UsuarioDto.toUsuario(): Usuario = Usuario(
     telefono = telefono,
     email = email,
     rol = Rol.entries.firstOrNull { it.name == rol }
-        ?: throw DomainError.Desconocido("Rol no reconocido: $rol")
+        ?: throw DomainError.Desconocido("Rol no reconocido: $rol"),
+    pasteleriaId = pasteleriaId,
+    pasteleriaNombre = pasteleriaNombre
 )

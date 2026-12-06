@@ -6,5 +6,7 @@ data class Usuario(
     // La respuesta de /auth/login no incluye telefono (solo /auth/register), por eso es nullable.
     val telefono: String?,
     val email: String,
-    val rol: Rol
+    val rol: Rol,
+    val pasteleriaId: Int? = null,
+    val pasteleriaNombre: String? = null
 )

@@ -37,6 +37,8 @@ class DataStoreSessionStorage @Inject constructor(
         val TELEFONO = stringPreferencesKey("usuario_telefono")
         val EMAIL = stringPreferencesKey("usuario_email")
         val ROL = stringPreferencesKey("usuario_rol")
+        val PASTELERIA_ID = intPreferencesKey("usuario_pasteleria_id")
+        val PASTELERIA_NOMBRE = stringPreferencesKey("usuario_pasteleria_nombre")
     }
 
     private val datos: Flow<Preferences> = dataStore.data.catch { error ->
@@ -59,6 +61,10 @@ class DataStoreSessionStorage @Inject constructor(
             prefs[Keys.ROL] = sesion.usuario.rol.name
             val telefono = sesion.usuario.telefono
             if (telefono != null) prefs[Keys.TELEFONO] = telefono else prefs.remove(Keys.TELEFONO)
+            val pasteleriaId = sesion.usuario.pasteleriaId
+            if (pasteleriaId != null) prefs[Keys.PASTELERIA_ID] = pasteleriaId else prefs.remove(Keys.PASTELERIA_ID)
+            val pasteleriaNombre = sesion.usuario.pasteleriaNombre
+            if (pasteleriaNombre != null) prefs[Keys.PASTELERIA_NOMBRE] = pasteleriaNombre else prefs.remove(Keys.PASTELERIA_NOMBRE)
         }
     }
 
@@ -77,7 +83,15 @@ class DataStoreSessionStorage @Inject constructor(
         return Sesion(
             accessToken = token,
             expiraEn = Instant.ofEpochSecond(expiraEn),
-            usuario = Usuario(id, nombre, this[Keys.TELEFONO], email, rol)
+            usuario = Usuario(
+                id = id,
+                nombre = nombre,
+                telefono = this[Keys.TELEFONO],
+                email = email,
+                rol = rol,
+                pasteleriaId = this[Keys.PASTELERIA_ID],
+                pasteleriaNombre = this[Keys.PASTELERIA_NOMBRE]
+            )
         )
     }
 }

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.javiviz.sh01_pasteleriacrud.core.storage.DataStoreSessionStorage
+import com.javiviz.sh01_pasteleriacrud.core.storage.SessionInvalidator
 import com.javiviz.sh01_pasteleriacrud.core.storage.SessionStorage
 import com.javiviz.sh01_pasteleriacrud.core.storage.TokenProvider
 import com.javiviz.sh01_pasteleriacrud.core.storage.sessionDataStore
@@ -41,4 +42,10 @@ abstract class StorageModule {
     abstract fun bindTokenProvider(
         impl: DataStoreSessionStorage
     ): TokenProvider
+
+    @Binds
+    @Singleton
+    abstract fun bindSessionInvalidator(
+        impl: DataStoreSessionStorage
+    ): SessionInvalidator
 }

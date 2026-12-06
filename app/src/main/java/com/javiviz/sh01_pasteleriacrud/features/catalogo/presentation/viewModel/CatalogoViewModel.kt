@@ -3,11 +3,8 @@ package com.javiviz.sh01_pasteleriacrud.features.catalogo.presentation.viewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.javiviz.sh01_pasteleriacrud.core.ui.mensajeParaUsuario
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.usecase.ObtenerConfiguracionTamanosUseCase
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.usecase.ObtenerPastelesUseCase
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.usecase.ObtenerRellenosUseCase
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.usecase.ObtenerCatalogoCompletoUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,9 +14,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CatalogoViewModel @Inject constructor(
-    private val obtenerPastelesUseCase: ObtenerPastelesUseCase,
-    private val obtenerRellenosUseCase: ObtenerRellenosUseCase,
-    private val obtenerConfiguracionTamanosUseCase: ObtenerConfiguracionTamanosUseCase
+    private val obtenerCatalogoCompletoUseCase: ObtenerCatalogoCompletoUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CatalogoUiState())
@@ -29,30 +24,40 @@ class CatalogoViewModel @Inject constructor(
         cargar()
     }
 
-    /** Las tres consultas son independientes, así que se lanzan en paralelo. */
     fun cargar() {
-        _uiState.update { it.copy(cargando = true, error = null) }
+        val hayDatosPrevios = _uiState.value.pasteles.isNotEmpty() || _uiState.value.config != null
+        _uiState.update {
+            it.copy(
+                cargando = !hayDatosPrevios,
+                refrescando = hayDatosPrevios,
+                error = null
+            )
+        }
         viewModelScope.launch {
-            val pasteles = async { obtenerPastelesUseCase() }
-            val rellenos = async { obtenerRellenosUseCase() }
-            val config = async { obtenerConfiguracionTamanosUseCase() }
-
-            val resultadoPasteles = pasteles.await()
-            val resultadoRellenos = rellenos.await()
-            val resultadoConfig = config.await()
-
-            val error = listOf(resultadoPasteles, resultadoRellenos, resultadoConfig)
-                .firstNotNullOfOrNull { it.exceptionOrNull() }
-
-            _uiState.update {
-                it.copy(
-                    cargando = false,
-                    pasteles = resultadoPasteles.getOrDefault(emptyList()),
-                    rellenos = resultadoRellenos.getOrDefault(emptyList()),
-                    config = resultadoConfig.getOrNull(),
-                    error = error?.mensajeParaUsuario()
-                )
-            }
+            obtenerCatalogoCompletoUseCase().fold(
+                onSuccess = { catalogo ->
+                    _uiState.update {
+                        it.copy(
+                            cargando = false,
+                            refrescando = false,
+                            pasteles = catalogo.pasteles,
+                            rellenos = catalogo.rellenos,
+                            config = catalogo.config,
+                            modoSinConexion = catalogo.desdeCache,
+                            error = null
+                        )
+                    }
+                },
+                onFailure = { error ->
+                    _uiState.update {
+                        it.copy(
+                            cargando = false,
+                            refrescando = false,
+                            error = error.mensajeParaUsuario()
+                        )
+                    }
+                }
+            )
         }
     }
 }
