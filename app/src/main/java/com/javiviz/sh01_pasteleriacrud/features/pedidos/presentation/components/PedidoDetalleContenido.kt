@@ -24,8 +24,8 @@ import com.javiviz.sh01_pasteleriacrud.core.model.Rol
 import com.javiviz.sh01_pasteleriacrud.core.ui.aColorOrNull
 import com.javiviz.sh01_pasteleriacrud.core.ui.comoFechaHora
 import com.javiviz.sh01_pasteleriacrud.core.ui.comoMoneda
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.ItemPedido
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.Pedido
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.ItemPedido
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.Pedido
 
 /** Datos del pedido. La repostera además ve nombre y teléfono del cliente. */
 @Composable

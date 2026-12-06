@@ -4,20 +4,22 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.javiviz.sh01_pasteleriacrud.core.ui.mensajeParaUsuario
 import com.javiviz.sh01_pasteleriacrud.core.ui.validation.Validadores
-import com.javiviz.sh01_pasteleriacrud.features.login.data.repository.LoginRepository
+import com.javiviz.sh01_pasteleriacrud.features.login.domain.usecase.IniciarSesionUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /**
- * Recibe el repositorio por constructor (lo arma LoginViewModelFactory).
  * Al iniciar sesión con éxito el repositorio guarda la sesión y la navegación
  * reacciona a ese cambio (ver AppNavHost), por eso aquí no hay evento de éxito.
  */
-class LoginViewModel(
-    private val repository: LoginRepository
+@HiltViewModel
+class LoginViewModel @Inject constructor(
+    private val iniciarSesionUseCase: IniciarSesionUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
@@ -44,7 +46,7 @@ class LoginViewModel(
 
         _uiState.update { it.copy(cargando = true, errorGeneral = null) }
         viewModelScope.launch {
-            repository.login(actual.email, actual.password)
+            iniciarSesionUseCase(actual.email, actual.password)
                 .onSuccess {
                     _uiState.update { estado -> estado.copy(cargando = false, password = "") }
                 }

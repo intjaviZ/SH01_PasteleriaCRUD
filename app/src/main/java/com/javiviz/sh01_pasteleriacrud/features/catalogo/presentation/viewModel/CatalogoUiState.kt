@@ -1,8 +1,8 @@
 package com.javiviz.sh01_pasteleriacrud.features.catalogo.presentation.viewModel
 
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.model.ConfiguracionTamanos
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.model.PastelCatalogo
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.model.Relleno
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.ConfiguracionTamanos
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.PastelCatalogo
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.Relleno
 
 data class CatalogoUiState(
     val cargando: Boolean = true,

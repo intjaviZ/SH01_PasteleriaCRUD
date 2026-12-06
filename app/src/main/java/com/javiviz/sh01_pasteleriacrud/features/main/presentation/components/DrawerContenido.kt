@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.javiviz.sh01_pasteleriacrud.core.model.Rol
 import com.javiviz.sh01_pasteleriacrud.core.model.Usuario
-import com.javiviz.sh01_pasteleriacrud.features.main.presentation.navigation.Destino
+import com.javiviz.sh01_pasteleriacrud.core.navigation.Destino
 
 @Composable
 fun DrawerContenido(

@@ -4,11 +4,13 @@ import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.datasource.Catalog
 import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.mapper.toConfiguracionTamanos
 import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.mapper.toPastelCatalogo
 import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.mapper.toRelleno
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.model.ConfiguracionTamanos
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.model.PastelCatalogo
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.model.Relleno
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.ConfiguracionTamanos
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.PastelCatalogo
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.Relleno
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.repository.CatalogoRepository
+import javax.inject.Inject
 
-class CatalogoRepositoryImpl(
+class CatalogoRepositoryImpl @Inject constructor(
     private val remoteDataSource: CatalogoRemoteDataSource
 ) : CatalogoRepository {
 

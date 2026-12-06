@@ -3,8 +3,9 @@ package com.javiviz.sh01_pasteleriacrud.features.reportes.presentation.viewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.javiviz.sh01_pasteleriacrud.core.ui.mensajeParaUsuario
-import com.javiviz.sh01_pasteleriacrud.features.reportes.data.model.AgrupacionVentas
-import com.javiviz.sh01_pasteleriacrud.features.reportes.data.repository.ReportesRepository
+import com.javiviz.sh01_pasteleriacrud.features.reportes.domain.model.AgrupacionVentas
+import com.javiviz.sh01_pasteleriacrud.features.reportes.domain.usecase.ObtenerReporteVentasUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,13 +14,15 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import javax.inject.Inject
 
 /**
  * Estadísticas de ventas (solo REPOSTERA; la ruta está protegida en MainNavHost).
  * Cualquier cambio de filtro vuelve a consultar; si el rango no es válido ni se llama a la API.
  */
-class ReportesViewModel(
-    private val repository: ReportesRepository
+@HiltViewModel
+class ReportesViewModel @Inject constructor(
+    private val obtenerReporteVentasUseCase: ObtenerReporteVentasUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ReportesUiState())
@@ -65,7 +68,7 @@ class ReportesViewModel(
 
         _uiState.update { it.copy(errorRango = null, cargando = true, error = null) }
         cargaJob = viewModelScope.launch {
-            repository.obtenerVentas(filtros.fechaInicio, filtros.fechaFin, filtros.agruparPor).fold(
+            obtenerReporteVentasUseCase(filtros.fechaInicio, filtros.fechaFin, filtros.agruparPor).fold(
                 onSuccess = { reporte ->
                     _uiState.update { it.copy(cargando = false, reporte = reporte) }
                 },

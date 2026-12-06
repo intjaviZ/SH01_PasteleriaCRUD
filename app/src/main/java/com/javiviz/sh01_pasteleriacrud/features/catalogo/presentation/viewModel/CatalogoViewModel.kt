@@ -3,16 +3,23 @@ package com.javiviz.sh01_pasteleriacrud.features.catalogo.presentation.viewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.javiviz.sh01_pasteleriacrud.core.ui.mensajeParaUsuario
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.repository.CatalogoRepository
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.usecase.ObtenerConfiguracionTamanosUseCase
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.usecase.ObtenerPastelesUseCase
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.usecase.ObtenerRellenosUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class CatalogoViewModel(
-    private val repository: CatalogoRepository
+@HiltViewModel
+class CatalogoViewModel @Inject constructor(
+    private val obtenerPastelesUseCase: ObtenerPastelesUseCase,
+    private val obtenerRellenosUseCase: ObtenerRellenosUseCase,
+    private val obtenerConfiguracionTamanosUseCase: ObtenerConfiguracionTamanosUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CatalogoUiState())
@@ -26,9 +33,9 @@ class CatalogoViewModel(
     fun cargar() {
         _uiState.update { it.copy(cargando = true, error = null) }
         viewModelScope.launch {
-            val pasteles = async { repository.obtenerPasteles() }
-            val rellenos = async { repository.obtenerRellenos() }
-            val config = async { repository.obtenerConfiguracionTamanos() }
+            val pasteles = async { obtenerPastelesUseCase() }
+            val rellenos = async { obtenerRellenosUseCase() }
+            val config = async { obtenerConfiguracionTamanosUseCase() }
 
             val resultadoPasteles = pasteles.await()
             val resultadoRellenos = rellenos.await()

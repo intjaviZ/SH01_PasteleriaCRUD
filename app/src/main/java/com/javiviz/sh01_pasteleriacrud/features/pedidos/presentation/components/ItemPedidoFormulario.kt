@@ -16,9 +16,9 @@ import androidx.compose.ui.unit.dp
 import com.javiviz.sh01_pasteleriacrud.core.ui.comoMoneda
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.CampoSelector
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.CampoTexto
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.model.ConfiguracionTamanos
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.model.PastelCatalogo
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.model.Relleno
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.ConfiguracionTamanos
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.PastelCatalogo
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.Relleno
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.viewModel.ItemFormUi
 import java.math.BigDecimal
 

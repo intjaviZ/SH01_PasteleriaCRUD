@@ -19,8 +19,8 @@ import com.javiviz.sh01_pasteleriacrud.core.model.Rol
 import com.javiviz.sh01_pasteleriacrud.core.ui.comoFechaHora
 import com.javiviz.sh01_pasteleriacrud.core.ui.comoMoneda
 import com.javiviz.sh01_pasteleriacrud.core.ui.esHoy
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.EstadoPedido
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.PedidoResumen
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.EstadoPedido
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.PedidoResumen
 
 /**
  * Tarjeta de la lista. Misma base para los dos roles; la repostera además ve

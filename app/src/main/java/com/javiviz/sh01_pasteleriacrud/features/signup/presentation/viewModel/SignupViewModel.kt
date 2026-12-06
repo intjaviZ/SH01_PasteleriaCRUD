@@ -5,15 +5,18 @@ import androidx.lifecycle.viewModelScope
 import com.javiviz.sh01_pasteleriacrud.core.model.DomainError
 import com.javiviz.sh01_pasteleriacrud.core.ui.mensajeParaUsuario
 import com.javiviz.sh01_pasteleriacrud.core.ui.validation.Validadores
-import com.javiviz.sh01_pasteleriacrud.features.signup.data.repository.SignupRepository
+import com.javiviz.sh01_pasteleriacrud.features.signup.domain.usecase.RegistrarUsuarioUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class SignupViewModel(
-    private val repository: SignupRepository
+@HiltViewModel
+class SignupViewModel @Inject constructor(
+    private val registrarUsuarioUseCase: RegistrarUsuarioUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SignupUiState())
@@ -65,7 +68,7 @@ class SignupViewModel(
 
         _uiState.update { it.copy(cargando = true, errorGeneral = null) }
         viewModelScope.launch {
-            repository.registrar(actual.nombre, actual.telefono, actual.email, actual.password)
+            registrarUsuarioUseCase(actual.nombre, actual.telefono, actual.email, actual.password)
                 .onSuccess {
                     _uiState.update { estado -> estado.copy(cargando = false, registroExitoso = true) }
                 }

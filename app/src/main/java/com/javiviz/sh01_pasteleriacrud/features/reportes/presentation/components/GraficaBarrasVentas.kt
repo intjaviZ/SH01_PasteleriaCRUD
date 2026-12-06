@@ -18,8 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.javiviz.sh01_pasteleriacrud.core.ui.comoMoneda
-import com.javiviz.sh01_pasteleriacrud.features.reportes.data.model.AgrupacionVentas
-import com.javiviz.sh01_pasteleriacrud.features.reportes.data.model.GrupoVentas
+import com.javiviz.sh01_pasteleriacrud.features.reportes.domain.model.AgrupacionVentas
+import com.javiviz.sh01_pasteleriacrud.features.reportes.domain.model.GrupoVentas
 import java.math.BigDecimal
 
 /**

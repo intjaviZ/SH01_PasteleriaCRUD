@@ -3,9 +3,9 @@ package com.javiviz.sh01_pasteleriacrud.features.catalogo.data.mapper
 import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.dto.ConfiguracionTamanosDto
 import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.dto.PastelDto
 import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.dto.RellenoDto
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.model.ConfiguracionTamanos
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.model.PastelCatalogo
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.model.Relleno
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.ConfiguracionTamanos
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.PastelCatalogo
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.Relleno
 
 fun PastelDto.toPastelCatalogo(): PastelCatalogo = PastelCatalogo(
     id = id,

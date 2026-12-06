@@ -5,9 +5,11 @@ import com.javiviz.sh01_pasteleriacrud.core.storage.SessionStorage
 import com.javiviz.sh01_pasteleriacrud.features.login.data.datasource.LoginRemoteDataSource
 import com.javiviz.sh01_pasteleriacrud.features.login.data.dto.LoginRequestDto
 import com.javiviz.sh01_pasteleriacrud.features.login.data.mapper.toSesion
+import com.javiviz.sh01_pasteleriacrud.features.login.domain.repository.LoginRepository
 import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
 
-class LoginRepositoryImpl(
+class LoginRepositoryImpl @Inject constructor(
     private val remoteDataSource: LoginRemoteDataSource,
     private val sessionStorage: SessionStorage
 ) : LoginRepository {

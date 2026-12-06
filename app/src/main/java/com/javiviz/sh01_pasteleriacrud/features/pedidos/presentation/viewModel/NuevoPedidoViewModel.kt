@@ -3,9 +3,12 @@ package com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.viewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.javiviz.sh01_pasteleriacrud.core.ui.mensajeParaUsuario
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.repository.CatalogoRepository
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.NuevoPedido
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.repository.PedidosRepository
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.usecase.ObtenerConfiguracionTamanosUseCase
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.usecase.ObtenerPastelesUseCase
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.usecase.ObtenerRellenosUseCase
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.NuevoPedido
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.usecase.CrearPedidoUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,11 +18,15 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import javax.inject.Inject
 
 /** Formulario de pedido nuevo (solo CLIENTE). Necesita el catálogo para armar las opciones. */
-class NuevoPedidoViewModel(
-    private val catalogoRepository: CatalogoRepository,
-    private val pedidosRepository: PedidosRepository
+@HiltViewModel
+class NuevoPedidoViewModel @Inject constructor(
+    private val obtenerPastelesUseCase: ObtenerPastelesUseCase,
+    private val obtenerRellenosUseCase: ObtenerRellenosUseCase,
+    private val obtenerConfiguracionTamanosUseCase: ObtenerConfiguracionTamanosUseCase,
+    private val crearPedidoUseCase: CrearPedidoUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(NuevoPedidoUiState())
@@ -37,9 +44,9 @@ class NuevoPedidoViewModel(
     fun cargarCatalogo() {
         _uiState.update { it.copy(cargandoCatalogo = true, errorCatalogo = null) }
         viewModelScope.launch {
-            val pasteles = async { catalogoRepository.obtenerPasteles() }
-            val rellenos = async { catalogoRepository.obtenerRellenos() }
-            val config = async { catalogoRepository.obtenerConfiguracionTamanos() }
+            val pasteles = async { obtenerPastelesUseCase() }
+            val rellenos = async { obtenerRellenosUseCase() }
+            val config = async { obtenerConfiguracionTamanosUseCase() }
 
             val resultadoPasteles = pasteles.await()
             val resultadoRellenos = rellenos.await()
@@ -226,7 +233,7 @@ class NuevoPedidoViewModel(
             it.copy(enviando = true, errorGeneral = null, erroresFecha = erroresFecha, items = itemsValidados)
         }
         viewModelScope.launch {
-            pedidosRepository.crear(nuevoPedido).fold(
+            crearPedidoUseCase(nuevoPedido).fold(
                 onSuccess = { pedido ->
                     _uiState.update { it.copy(enviando = false, pedidoCreadoId = pedido.id) }
                 },

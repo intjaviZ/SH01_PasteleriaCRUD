@@ -14,14 +14,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.javiviz.sh01_pasteleriacrud.PasteleriaApplication
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.BannerMensaje
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.EncabezadoAuth
 import com.javiviz.sh01_pasteleriacrud.features.login.presentation.components.LoginFormulario
@@ -31,12 +29,9 @@ import com.javiviz.sh01_pasteleriacrud.features.login.presentation.viewModel.Log
 fun LoginScreen(
     registroExitoso: Boolean,
     onIrASignup: () -> Unit,
-    viewModel: LoginViewModel = viewModel(
-        factory = (LocalContext.current.applicationContext as PasteleriaApplication)
-            .appModule.loginModule.viewModelFactory
-    )
+    viewModel: LoginViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(

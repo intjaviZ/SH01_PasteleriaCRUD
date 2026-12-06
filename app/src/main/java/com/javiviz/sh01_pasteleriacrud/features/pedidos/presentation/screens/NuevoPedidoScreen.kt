@@ -16,13 +16,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.javiviz.sh01_pasteleriacrud.PasteleriaApplication
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.javiviz.sh01_pasteleriacrud.core.ui.comoMoneda
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.BannerMensaje
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.BotonPrincipal
@@ -38,12 +36,9 @@ import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.viewModel.N
 @Composable
 fun NuevoPedidoScreen(
     onPedidoCreado: (Int) -> Unit,
-    viewModel: NuevoPedidoViewModel = viewModel(
-        factory = (LocalContext.current.applicationContext as PasteleriaApplication)
-            .appModule.pedidosModule.nuevoPedidoViewModelFactory
-    )
+    viewModel: NuevoPedidoViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val config = uiState.config
     val errorCatalogo = uiState.errorCatalogo
 

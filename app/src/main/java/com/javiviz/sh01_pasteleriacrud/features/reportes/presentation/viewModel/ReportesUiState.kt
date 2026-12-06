@@ -1,7 +1,7 @@
 package com.javiviz.sh01_pasteleriacrud.features.reportes.presentation.viewModel
 
-import com.javiviz.sh01_pasteleriacrud.features.reportes.data.model.AgrupacionVentas
-import com.javiviz.sh01_pasteleriacrud.features.reportes.data.model.ReporteVentas
+import com.javiviz.sh01_pasteleriacrud.features.reportes.domain.model.AgrupacionVentas
+import com.javiviz.sh01_pasteleriacrud.features.reportes.domain.model.ReporteVentas
 import java.time.LocalDate
 
 /** Rangos de fecha de un toque. */

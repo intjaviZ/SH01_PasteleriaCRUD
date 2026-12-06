@@ -12,7 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.javiviz.sh01_pasteleriacrud.core.ui.comoMoneda
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.model.PastelCatalogo
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.PastelCatalogo
 
 @Composable
 fun PastelCard(pastel: PastelCatalogo, modifier: Modifier = Modifier) {

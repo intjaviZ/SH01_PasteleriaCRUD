@@ -12,15 +12,15 @@ import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.dto.NuevoPedidoRequ
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.dto.PedidoDto
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.dto.PedidoResumenDto
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.dto.PedidosPaginadosDto
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.CambioEstadoPedido
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.ClienteResumen
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.DistribucionTorta
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.ItemPedido
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.NuevoItemPedido
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.NuevoPedido
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.PaginaPedidos
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.Pedido
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.PedidoResumen
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.CambioEstadoPedido
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.ClienteResumen
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.DistribucionTorta
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.ItemPedido
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.NuevoItemPedido
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.NuevoPedido
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.PaginaPedidos
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.Pedido
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.PedidoResumen
 
 // ---------- Response -> modelo ----------
 

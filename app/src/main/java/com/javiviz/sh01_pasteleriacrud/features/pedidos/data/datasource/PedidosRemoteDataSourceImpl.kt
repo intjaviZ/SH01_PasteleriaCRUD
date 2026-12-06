@@ -7,9 +7,10 @@ import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.dto.NuevoPedidoRequ
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.dto.PagarRequestDto
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.dto.PedidoDto
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.dto.PedidosPaginadosDto
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.FiltroPedidos
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.FiltroPedidos
+import javax.inject.Inject
 
-class PedidosRemoteDataSourceImpl(
+class PedidosRemoteDataSourceImpl @Inject constructor(
     private val api: PedidosApiService,
     private val apiCaller: ApiCaller
 ) : PedidosRemoteDataSource {

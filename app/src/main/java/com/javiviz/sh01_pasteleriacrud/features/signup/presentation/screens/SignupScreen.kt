@@ -15,14 +15,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.javiviz.sh01_pasteleriacrud.PasteleriaApplication
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.EncabezadoAuth
 import com.javiviz.sh01_pasteleriacrud.features.signup.presentation.components.SignupFormulario
 import com.javiviz.sh01_pasteleriacrud.features.signup.presentation.viewModel.SignupViewModel
@@ -31,12 +29,9 @@ import com.javiviz.sh01_pasteleriacrud.features.signup.presentation.viewModel.Si
 fun SignupScreen(
     onRegistroExitoso: () -> Unit,
     onIrALogin: () -> Unit,
-    viewModel: SignupViewModel = viewModel(
-        factory = (LocalContext.current.applicationContext as PasteleriaApplication)
-            .appModule.signupModule.viewModelFactory
-    )
+    viewModel: SignupViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(uiState.registroExitoso) {
         if (uiState.registroExitoso) {

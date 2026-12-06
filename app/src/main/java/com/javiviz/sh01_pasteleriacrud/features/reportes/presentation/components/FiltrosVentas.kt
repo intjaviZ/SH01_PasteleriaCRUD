@@ -14,7 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.CampoFecha
-import com.javiviz.sh01_pasteleriacrud.features.reportes.data.model.AgrupacionVentas
+import com.javiviz.sh01_pasteleriacrud.features.reportes.domain.model.AgrupacionVentas
 import com.javiviz.sh01_pasteleriacrud.features.reportes.presentation.viewModel.AtajoRango
 import java.time.LocalDate
 

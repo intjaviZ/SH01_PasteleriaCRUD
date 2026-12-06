@@ -1,6 +1,6 @@
 package com.javiviz.sh01_pasteleriacrud.features.reportes.presentation.components
 
-import com.javiviz.sh01_pasteleriacrud.features.reportes.data.model.AgrupacionVentas
+import com.javiviz.sh01_pasteleriacrud.features.reportes.domain.model.AgrupacionVentas
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter

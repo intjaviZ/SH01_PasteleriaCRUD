@@ -17,7 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.javiviz.sh01_pasteleriacrud.core.ui.comoMoneda
-import com.javiviz.sh01_pasteleriacrud.features.reportes.data.model.ResumenVentas
+import com.javiviz.sh01_pasteleriacrud.features.reportes.domain.model.ResumenVentas
 
 /** Cinco métricas; cada una toma su color del tema: morado, menta, rosa, celeste y rojo. */
 @Composable

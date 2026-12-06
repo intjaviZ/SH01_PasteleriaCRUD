@@ -1,6 +1,6 @@
 package com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.viewModel
 
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.Pedido
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.Pedido
 
 enum class DialogoPedido { PAGAR, ENTREGAR, CANCELAR }
 

@@ -6,7 +6,7 @@ import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.dto.NuevoPedidoRequ
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.dto.PagarRequestDto
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.dto.PedidoDto
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.dto.PedidosPaginadosDto
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.FiltroPedidos
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.FiltroPedidos
 
 interface PedidosRemoteDataSource {
     suspend fun listar(filtro: FiltroPedidos): Result<PedidosPaginadosDto>

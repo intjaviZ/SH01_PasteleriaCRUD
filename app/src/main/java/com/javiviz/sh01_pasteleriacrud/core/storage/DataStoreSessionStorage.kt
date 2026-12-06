@@ -18,11 +18,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.io.IOException
 import java.time.Instant
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /** Única instancia de DataStore por proceso (el delegate garantiza el singleton). */
 val Context.sessionDataStore: DataStore<Preferences> by preferencesDataStore(name = "session")
 
-class DataStoreSessionStorage(
+@Singleton
+class DataStoreSessionStorage @Inject constructor(
     private val dataStore: DataStore<Preferences>
 ) : SessionStorage {
 

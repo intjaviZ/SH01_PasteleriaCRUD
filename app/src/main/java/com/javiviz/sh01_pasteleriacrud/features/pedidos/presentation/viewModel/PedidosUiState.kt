@@ -1,7 +1,7 @@
 package com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.viewModel
 
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.EstadoPedido
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.PedidoResumen
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.EstadoPedido
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.PedidoResumen
 
 data class PedidosUiState(
     val pedidos: List<PedidoResumen> = emptyList(),

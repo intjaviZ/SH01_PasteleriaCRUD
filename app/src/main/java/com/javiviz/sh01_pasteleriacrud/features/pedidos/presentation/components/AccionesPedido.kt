@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.javiviz.sh01_pasteleriacrud.core.model.Rol
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.BotonPrincipal
-import com.javiviz.sh01_pasteleriacrud.features.pedidos.data.model.EstadoPedido
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.EstadoPedido
 
 /**
  * Botones según rol y estado, usando las reglas de EstadoPedido:

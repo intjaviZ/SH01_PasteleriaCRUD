@@ -1,8 +1,0 @@
-package com.javiviz.sh01_pasteleriacrud.features.reportes.data.model
-
-enum class AgrupacionVentas(val valorApi: String) {
-    DIA("dia"),
-    SEMANA("semana"),
-    MES("mes"),
-    PASTEL("pastel")
-}

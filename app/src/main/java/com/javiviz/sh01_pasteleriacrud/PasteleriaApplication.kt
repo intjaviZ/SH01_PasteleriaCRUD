@@ -1,15 +1,7 @@
 package com.javiviz.sh01_pasteleriacrud
 
 import android.app.Application
-import com.javiviz.sh01_pasteleriacrud.app.AppModule
+import dagger.hilt.android.HiltAndroidApp
 
-class PasteleriaApplication : Application() {
-
-    lateinit var appModule: AppModule
-        private set
-
-    override fun onCreate() {
-        super.onCreate()
-        appModule = AppModule(this)
-    }
-}
+@HiltAndroidApp
+class PasteleriaApplication : Application()

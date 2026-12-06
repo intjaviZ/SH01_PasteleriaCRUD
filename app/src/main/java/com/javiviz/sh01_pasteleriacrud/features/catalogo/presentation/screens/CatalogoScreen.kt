@@ -13,16 +13,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.javiviz.sh01_pasteleriacrud.PasteleriaApplication
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.javiviz.sh01_pasteleriacrud.core.model.Rol
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.BotonPrincipal
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.EstadoCargando
@@ -41,12 +39,9 @@ import com.javiviz.sh01_pasteleriacrud.features.catalogo.presentation.viewModel.
 fun CatalogoScreen(
     rol: Rol,
     onHacerPedido: () -> Unit,
-    viewModel: CatalogoViewModel = viewModel(
-        factory = (LocalContext.current.applicationContext as PasteleriaApplication)
-            .appModule.catalogoModule.viewModelFactory
-    )
+    viewModel: CatalogoViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var mostrarDialogo by remember { mutableStateOf(true) }
     val error = uiState.error
 

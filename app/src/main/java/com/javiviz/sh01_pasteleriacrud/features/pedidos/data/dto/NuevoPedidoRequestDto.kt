@@ -3,7 +3,7 @@ package com.javiviz.sh01_pasteleriacrud.features.pedidos.data.dto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Los null no se envían (explicitNulls = false en el Json del AppModule). */
+/** Los null no se envían (explicitNulls = false en el Json de NetworkModule). */
 @Serializable
 data class NuevoPedidoRequestDto(
     @SerialName("fecha_entrega_esperada") val fechaEntregaEsperada: String,

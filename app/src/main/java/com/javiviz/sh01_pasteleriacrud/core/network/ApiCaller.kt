@@ -6,13 +6,18 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import java.io.IOException
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Ejecuta una llamada de Retrofit y traduce cualquier fallo a DomainError.
  * Una sola responsabilidad: convertir excepciones de red/HTTP en errores propios.
  * No captura CancellationException, así las corrutinas se cancelan con normalidad.
  */
-class ApiCaller(private val json: Json) {
+@Singleton
+class ApiCaller @Inject constructor(
+    private val json: Json
+) {
 
     suspend fun <T> execute(block: suspend () -> T): Result<T> =
         try {

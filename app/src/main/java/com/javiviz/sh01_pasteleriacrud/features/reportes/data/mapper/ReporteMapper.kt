@@ -5,10 +5,10 @@ import com.javiviz.sh01_pasteleriacrud.core.network.mapper.toLocalDateOrThrow
 import com.javiviz.sh01_pasteleriacrud.features.reportes.data.dto.GrupoVentasDto
 import com.javiviz.sh01_pasteleriacrud.features.reportes.data.dto.ReporteVentasDto
 import com.javiviz.sh01_pasteleriacrud.features.reportes.data.dto.ResumenVentasDto
-import com.javiviz.sh01_pasteleriacrud.features.reportes.data.model.AgrupacionVentas
-import com.javiviz.sh01_pasteleriacrud.features.reportes.data.model.GrupoVentas
-import com.javiviz.sh01_pasteleriacrud.features.reportes.data.model.ReporteVentas
-import com.javiviz.sh01_pasteleriacrud.features.reportes.data.model.ResumenVentas
+import com.javiviz.sh01_pasteleriacrud.features.reportes.domain.model.AgrupacionVentas
+import com.javiviz.sh01_pasteleriacrud.features.reportes.domain.model.GrupoVentas
+import com.javiviz.sh01_pasteleriacrud.features.reportes.domain.model.ReporteVentas
+import com.javiviz.sh01_pasteleriacrud.features.reportes.domain.model.ResumenVentas
 
 fun ReporteVentasDto.toReporteVentas(): ReporteVentas = ReporteVentas(
     fechaInicio = rango.fechaInicio.toLocalDateOrThrow(),

@@ -3,25 +3,30 @@ package com.javiviz.sh01_pasteleriacrud.features.main.presentation.viewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.javiviz.sh01_pasteleriacrud.core.model.Sesion
-import com.javiviz.sh01_pasteleriacrud.features.login.data.repository.LoginRepository
+import com.javiviz.sh01_pasteleriacrud.features.login.domain.usecase.CerrarSesionUseCase
+import com.javiviz.sh01_pasteleriacrud.features.login.domain.usecase.ObservarSesionUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Instant
+import javax.inject.Inject
 
 /** Fuente de verdad de "¿hay sesión?". La navegación raíz reacciona a este estado. */
-class MainViewModel(
-    private val repository: LoginRepository
+@HiltViewModel
+class MainViewModel @Inject constructor(
+    observarSesionUseCase: ObservarSesionUseCase,
+    private val cerrarSesionUseCase: CerrarSesionUseCase
 ) : ViewModel() {
 
-    val uiState: StateFlow<MainUiState> = repository.observarSesion()
+    val uiState: StateFlow<MainUiState> = observarSesionUseCase()
         .map<Sesion?, MainUiState> { sesion ->
             when {
                 sesion == null -> MainUiState.SinSesion
                 sesion.expiraEn.isBefore(Instant.now()) -> {
-                    repository.cerrarSesion() // sesión vencida: se limpia el almacenamiento
+                    cerrarSesionUseCase() // sesión vencida: se limpia el almacenamiento
                     MainUiState.SinSesion
                 }
                 else -> MainUiState.Autenticado(sesion.usuario)
@@ -30,6 +35,6 @@ class MainViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MainUiState.Cargando)
 
     fun cerrarSesion() {
-        viewModelScope.launch { repository.cerrarSesion() }
+        viewModelScope.launch { cerrarSesionUseCase() }
     }
 }

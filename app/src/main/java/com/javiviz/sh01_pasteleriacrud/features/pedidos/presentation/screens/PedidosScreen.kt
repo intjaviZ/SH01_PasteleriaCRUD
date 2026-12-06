@@ -23,14 +23,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.javiviz.sh01_pasteleriacrud.PasteleriaApplication
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.javiviz.sh01_pasteleriacrud.core.model.Rol
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.EstadoCargando
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.EstadoError
@@ -51,12 +49,9 @@ fun PedidosScreen(
     onRefrescado: () -> Unit,
     onPedidoClick: (Int) -> Unit,
     onNuevoPedido: () -> Unit,
-    viewModel: PedidosViewModel = viewModel(
-        factory = (LocalContext.current.applicationContext as PasteleriaApplication)
-            .appModule.pedidosModule.viewModelFactory
-    )
+    viewModel: PedidosViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val esCliente = rol == Rol.CLIENTE
     val error = uiState.error
 

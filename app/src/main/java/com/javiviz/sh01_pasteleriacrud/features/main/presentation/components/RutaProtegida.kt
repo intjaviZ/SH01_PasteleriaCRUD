@@ -2,7 +2,7 @@ package com.javiviz.sh01_pasteleriacrud.features.main.presentation.components
 
 import androidx.compose.runtime.Composable
 import com.javiviz.sh01_pasteleriacrud.core.model.Rol
-import com.javiviz.sh01_pasteleriacrud.features.main.presentation.navigation.Destino
+import com.javiviz.sh01_pasteleriacrud.core.navigation.Destino
 import com.javiviz.sh01_pasteleriacrud.features.main.presentation.screens.AccesoDenegadoScreen
 
 /**

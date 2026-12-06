@@ -22,9 +22,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.javiviz.sh01_pasteleriacrud.core.model.Usuario
+import com.javiviz.sh01_pasteleriacrud.core.navigation.Destinos
+import com.javiviz.sh01_pasteleriacrud.core.navigation.MainNavHost
 import com.javiviz.sh01_pasteleriacrud.features.main.presentation.components.DrawerContenido
-import com.javiviz.sh01_pasteleriacrud.features.main.presentation.navigation.Destinos
-import com.javiviz.sh01_pasteleriacrud.features.main.presentation.navigation.MainNavHost
 import kotlinx.coroutines.launch
 
 /** Contenedor autenticado: drawer lateral + Scaffold donde se montan las vistas según la ruta. */

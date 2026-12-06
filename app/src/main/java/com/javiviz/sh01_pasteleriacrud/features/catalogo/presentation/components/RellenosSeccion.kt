@@ -11,7 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.javiviz.sh01_pasteleriacrud.features.catalogo.data.model.Relleno
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.Relleno
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
