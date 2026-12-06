@@ -13,11 +13,13 @@ data class PedidosPaginadosDto(
 data class PedidoResumenDto(
     val id: Int,
     @SerialName("cliente_id") val clienteId: Int,
+    val pasteleria: PasteleriaResumenDto? = null,
     @SerialName("fecha_creacion") val fechaCreacion: String,
     @SerialName("fecha_entrega_esperada") val fechaEntregaEsperada: String,
     val estado: String,
-    @SerialName("total_estimado") val totalEstimado: Double,
+    @SerialName("total_estimado") val totalEstimado: Double? = null,
     @SerialName("metodo_pago") val metodoPago: String,
+    @SerialName("tipo_entrega") val tipoEntrega: String = "RECOGER_EN_LOCAL",
     @SerialName("notas_entrega") val notasEntrega: String? = null,
     @SerialName("total_items") val totalItems: Int
 )

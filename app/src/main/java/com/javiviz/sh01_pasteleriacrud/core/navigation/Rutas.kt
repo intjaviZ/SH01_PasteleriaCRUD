@@ -35,26 +35,32 @@ object Rutas {
     // ----- Nuevo pedido (con precarga opcional desde una publicación) -----
     const val ARG_PASTELERIA_ID = "pasteleriaId"
     const val ARG_SABOR_ID = "saborId"
+    const val ARG_PORCIONES = "porciones"
     const val ARG_PRECIO_BASE = "precioBase"
     const val ARG_PUBLICACION_TITULO = "publicacionTitulo"
+    const val ARG_PUBLICACION_IMAGEN_URL = "publicacionImagenUrl"
 
     const val NUEVO_PEDIDO = "pedido_nuevo"
     const val NUEVO_PEDIDO_PATRON =
-        "pedido_nuevo?pasteleriaId={pasteleriaId}&publicacionId={publicacionId}&saborId={saborId}&precioBase={precioBase}&publicacionTitulo={publicacionTitulo}"
+        "pedido_nuevo?pasteleriaId={pasteleriaId}&publicacionId={publicacionId}&saborId={saborId}&porciones={porciones}&precioBase={precioBase}&publicacionTitulo={publicacionTitulo}&publicacionImagenUrl={publicacionImagenUrl}"
 
     fun nuevoPedido(
         pasteleriaId: Int? = null,
         publicacionId: Int? = null,
         saborId: Int? = null,
+        porciones: Int? = null,
         precioBase: String? = null,
-        publicacionTitulo: String? = null
+        publicacionTitulo: String? = null,
+        publicacionImagenUrl: String? = null
     ): String {
         val params = buildList {
             if (pasteleriaId != null) add("$ARG_PASTELERIA_ID=$pasteleriaId")
             if (publicacionId != null) add("$ARG_PUBLICACION_ID=$publicacionId")
             if (saborId != null) add("$ARG_SABOR_ID=$saborId")
+            if (porciones != null) add("$ARG_PORCIONES=$porciones")
             if (!precioBase.isNullOrBlank()) add("$ARG_PRECIO_BASE=${codificar(precioBase)}")
             if (!publicacionTitulo.isNullOrBlank()) add("$ARG_PUBLICACION_TITULO=${codificar(publicacionTitulo)}")
+            if (!publicacionImagenUrl.isNullOrBlank()) add("$ARG_PUBLICACION_IMAGEN_URL=${codificar(publicacionImagenUrl)}")
         }
         return if (params.isEmpty()) NUEVO_PEDIDO else "$NUEVO_PEDIDO?${params.joinToString("&")}"
     }

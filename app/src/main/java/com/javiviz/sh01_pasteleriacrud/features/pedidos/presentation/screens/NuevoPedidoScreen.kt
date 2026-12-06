@@ -17,22 +17,29 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.javiviz.sh01_pasteleriacrud.core.hardware.imagen.presentation.rememberSelectorImagen
+import com.javiviz.sh01_pasteleriacrud.core.hardware.location.presentation.rememberControlPermisoUbicacion
 import com.javiviz.sh01_pasteleriacrud.core.ui.comoMoneda
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.BannerMensaje
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.BotonPrincipal
+import com.javiviz.sh01_pasteleriacrud.core.ui.components.CampoSelector
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.CampoTexto
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.EstadoCargando
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.EstadoError
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.components.ItemFormAcciones
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.components.ItemPedidoFormulario
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.components.SeccionTipoEntrega
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.components.SelectorFechaEntrega
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.viewModel.NuevoPedidoViewModel
 
-/** Formulario de pedido (solo CLIENTE; la ruta está protegida en MainNavHost). */
+/** Formulario de pedido v1.3 (solo CLIENTE; la ruta está protegida en MainNavHost). */
 @Composable
 fun NuevoPedidoScreen(
     onPedidoCreado: (Int) -> Unit,
@@ -41,6 +48,18 @@ fun NuevoPedidoScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val config = uiState.config
     val errorCatalogo = uiState.errorCatalogo
+
+    var uidEsperandoImagen by remember { mutableStateOf<Int?>(null) }
+    val selectorImagen = rememberSelectorImagen { uri ->
+        val uid = uidEsperandoImagen
+        if (uid != null) {
+            viewModel.onImagenReferenciaSeleccionada(uid, uri)
+            uidEsperandoImagen = null
+        }
+    }
+    val permisoUbicacion = rememberControlPermisoUbicacion(
+        onPermisoConcedido = viewModel::obtenerUbicacionActual
+    )
 
     LaunchedEffect(uiState.pedidoCreadoId) {
         uiState.pedidoCreadoId?.let { id ->
@@ -62,25 +81,55 @@ fun NuevoPedidoScreen(
             onReintentar = viewModel::cargarCatalogo
         )
 
-        else -> Column(modifier = Modifier
-            .fillMaxSize()
-            .imePadding()
+        else -> Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .imePadding()
         ) {
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                uiState.publicacionTitulo?.let { tituloPub ->
-                    item {
-                        val detallePrecio = uiState.precioBasePublicacion
-                            ?.let { " (${it.comoMoneda()}/porción)" }
-                            .orEmpty()
-                        BannerMensaje(
-                            texto = "Basado en la publicación: $tituloPub$detallePrecio",
-                            esError = false
-                        )
-                    }
+                item {
+                    val pasteleriaSeleccionada = uiState.pastelerias.firstOrNull { it.id == uiState.pasteleriaId }
+                    CampoSelector(
+                        etiqueta = if (uiState.pasteleriaBloqueada) {
+                            "Pastelería (de la publicación)"
+                        } else {
+                            "Pastelería"
+                        },
+                        opciones = uiState.pastelerias,
+                        seleccionado = pasteleriaSeleccionada,
+                        etiquetaDe = { it.nombre },
+                        onSeleccion = { viewModel.onPasteleriaChange(it.id) },
+                        error = uiState.errorPasteleria,
+                        enabled = !uiState.enviando && !uiState.pasteleriaBloqueada,
+                        placeholder = "Selecciona una pastelería"
+                    )
+                }
+
+                item {
+                    SeccionTipoEntrega(
+                        tipoEntrega = uiState.tipoEntrega,
+                        direccion = uiState.direccionTexto,
+                        referencias = uiState.referenciasDireccion,
+                        ubicacionConfirmada = uiState.ubicacionConfirmada,
+                        sugerenciasDireccion = uiState.sugerenciasDireccion,
+                        buscandoDirecciones = uiState.buscandoDirecciones,
+                        obteniendoUbicacion = uiState.obteniendoUbicacion,
+                        errorUbicacion = uiState.errorUbicacion,
+                        erroresDireccion = uiState.erroresDireccion,
+                        estadoPermisoUbicacion = permisoUbicacion.estado,
+                        enabled = !uiState.enviando,
+                        onTipoEntregaChange = viewModel::onTipoEntregaChange,
+                        onDireccionChange = viewModel::onDireccionChange,
+                        onSugerenciaClick = viewModel::onSugerenciaDireccionClick,
+                        onLimpiarDireccion = viewModel::limpiarDireccion,
+                        onReferenciasChange = viewModel::onReferenciasDireccionChange,
+                        onSolicitarUbicacionGps = permisoUbicacion.solicitar,
+                        onAbrirAjustesUbicacion = permisoUbicacion.abrirAjustes
+                    )
                 }
 
                 item {
@@ -122,6 +171,11 @@ fun NuevoPedidoScreen(
                             onColorPrimarioChange = { viewModel.onColorPrimarioChange(uid, it) },
                             onColorSecundarioChange = { viewModel.onColorSecundarioChange(uid, it) },
                             onDedicatoriaChange = { viewModel.onDedicatoriaChange(uid, it) },
+                            onSeleccionarImagenReferencia = {
+                                uidEsperandoImagen = uid
+                                selectorImagen.abrirGaleria()
+                            },
+                            onQuitarImagenReferencia = { viewModel.quitarImagenReferencia(uid) },
                             onDividirChange = { viewModel.onDividirChange(uid, it) },
                             onAgregarFila = { viewModel.agregarFila(uid) },
                             onQuitarFila = { viewModel.quitarFila(uid, it) },
@@ -147,7 +201,7 @@ fun NuevoPedidoScreen(
 
                 item {
                     Text(
-                        text = "El pago se realiza en efectivo en el local.",
+                        text = "El pago se realiza en efectivo físico.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -161,20 +215,32 @@ fun NuevoPedidoScreen(
                 ) {
                     uiState.errorGeneral?.let { BannerMensaje(texto = it, esError = true) }
 
+                    if (uiState.subiendoImagenes) {
+                        Text(
+                            text = "Subiendo imagen de referencia...",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(text = "Total estimado", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            text = uiState.totalEstimado.comoMoneda(),
+                            text = uiState.totalEstimado?.comoMoneda() ?: "Por cotizar",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
 
                     BotonPrincipal(
-                        texto = "Confirmar pedido",
+                        texto = if (uiState.requiereCotizacion) {
+                            "Solicitar cotización"
+                        } else {
+                            "Confirmar pedido"
+                        },
                         onClick = viewModel::onEnviarClick,
                         cargando = uiState.enviando
                     )

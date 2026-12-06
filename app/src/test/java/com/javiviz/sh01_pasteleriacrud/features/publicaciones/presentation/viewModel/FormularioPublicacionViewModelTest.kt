@@ -70,7 +70,8 @@ class FormularioPublicacionViewModelTest {
         vm.onTituloChange("Pastel de Fresa")
         vm.onDescripcionChange("Con crema batida")
         vm.onSaborChange(1)
-        vm.onPrecioChange("45.00")
+        vm.onPorcionesChange(20)
+        vm.onPrecioChange("25.00")
         vm.onImagenSeleccionada("content://media/picker/1")
         vm.onGuardarClick()
         advanceUntilIdle()
@@ -79,6 +80,7 @@ class FormularioPublicacionViewModelTest {
         assertEquals(1, imagenesRepo.subidas)
         assertEquals(PropositoImagen.PUBLICACION, imagenesRepo.ultimoProposito)
         assertEquals(77, pubRepo.ultimaCreacion?.imagenId)
+        assertEquals(20, pubRepo.ultimaCreacion?.porciones)
         assertEquals("Pastel de Fresa", pubRepo.ultimaCreacion?.titulo)
     }
 
@@ -130,6 +132,7 @@ class FormularioPublicacionViewModelTest {
         return FormularioPublicacionViewModel(
             savedStateHandle = savedStateHandle,
             obtenerPastelesUseCase = ObtenerPastelesUseCase(catalogoRepo),
+            obtenerConfiguracionTamanosUseCase = ObtenerConfiguracionTamanosUseCase(catalogoRepo),
             obtenerPublicacionDetalleUseCase = ObtenerPublicacionDetalleUseCase(pubRepo),
             subirImagenUseCase = SubirImagenUseCase(
                 procesarImagenLocalUseCase = ProcesarImagenLocalUseCase(

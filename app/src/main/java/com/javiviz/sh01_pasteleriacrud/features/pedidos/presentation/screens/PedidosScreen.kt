@@ -81,7 +81,9 @@ fun PedidosScreen(
 
             FiltroEstadosRow(
                 seleccionado = uiState.estadoFiltro,
-                onSeleccionar = viewModel::onFiltroEstadoChange
+                tipoEntregaSeleccionado = uiState.tipoEntregaFiltro,
+                onSeleccionarEstado = viewModel::onFiltroEstadoChange,
+                onSeleccionarTipoEntrega = viewModel::onFiltroTipoEntregaChange
             )
             Spacer(Modifier.height(8.dp))
 
@@ -96,7 +98,7 @@ fun PedidosScreen(
                     EstadoError(mensaje = error, onReintentar = viewModel::recargar)
 
                 uiState.pedidos.isEmpty() -> {
-                    if (esCliente && uiState.estadoFiltro == null) {
+                    if (esCliente && uiState.estadoFiltro == null && uiState.tipoEntregaFiltro == null) {
                         EstadoVacio(
                             titulo = "Aún no tienes pedidos",
                             mensaje = "Elige un pastel, sus porciones y la fecha de entrega.",

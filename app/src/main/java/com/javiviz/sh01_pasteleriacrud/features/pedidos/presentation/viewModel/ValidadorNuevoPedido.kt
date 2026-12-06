@@ -2,19 +2,79 @@ package com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.viewModel
 
 import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.ConfiguracionTamanos
 import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.PastelCatalogo
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.DireccionEntrega
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.DistribucionTorta
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.NuevoItemPedido
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.TipoEntrega
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Reglas de negocio del contrato validadas en el cliente antes de llamar a la API
- * (relleno, porciones, distribución, fechas). Los límites salen de ConfiguracionTamanos,
- * nada está fijo en el código. La API vuelve a validar todo: esto solo ahorra viajes de red.
+ * Reglas de negocio del contrato v1.3 validadas en el cliente antes de llamar a la API
+ * (pastelería, domicilio/GPS, fechas, relleno, porciones, colores opcionales por origen y distribución).
  */
 object ValidadorNuevoPedido {
+
+    const val DIRECCION_MAX = 200
+    const val REFERENCIAS_MAX = 200
+
+    fun pasteleria(pasteleriaId: Int?): String? =
+        if (pasteleriaId == null) "Selecciona la pastelería donde harás tu pedido." else null
+
+    fun direccionEntrega(
+        tipoEntrega: TipoEntrega,
+        direccion: String,
+        referencias: String,
+        latitud: Double?,
+        longitud: Double?
+    ): ErroresDireccionEntrega {
+        if (tipoEntrega != TipoEntrega.DOMICILIO) return ErroresDireccionEntrega()
+
+        val dirLimpia = direccion.trim()
+        val errorDireccion = when {
+            dirLimpia.isEmpty() -> "Ingresa la dirección de entrega."
+            dirLimpia.length > DIRECCION_MAX -> "Máximo $DIRECCION_MAX caracteres."
+            else -> null
+        }
+
+        val errorReferencias = if (referencias.trim().length > REFERENCIAS_MAX) {
+            "Máximo $REFERENCIAS_MAX caracteres."
+        } else null
+
+        val soloUnaCoordenada = (latitud == null) != (longitud == null)
+        val fueraDeRango = (latitud != null && latitud !in -90.0..90.0) ||
+            (longitud != null && longitud !in -180.0..180.0)
+        val errorUbicacion = when {
+            soloUnaCoordenada -> "Las coordenadas GPS deben incluir latitud y longitud juntas."
+            fueraDeRango -> "Las coordenadas GPS no son válidas."
+            else -> null
+        }
+
+        return ErroresDireccionEntrega(
+            direccion = errorDireccion,
+            referencias = errorReferencias,
+            ubicacion = errorUbicacion
+        )
+    }
+
+    fun construirDireccionEntrega(
+        tipoEntrega: TipoEntrega,
+        direccion: String,
+        referencias: String,
+        latitud: Double?,
+        longitud: Double?
+    ): DireccionEntrega? {
+        if (tipoEntrega != TipoEntrega.DOMICILIO) return null
+        val conCoords = latitud != null && longitud != null
+        return DireccionEntrega(
+            direccion = direccion.trim(),
+            referencias = referencias.trim().ifEmpty { null },
+            latitud = if (conCoords) latitud else null,
+            longitud = if (conCoords) longitud else null
+        )
+    }
 
     fun fechaEntrega(
         fecha: LocalDate?,
@@ -39,6 +99,8 @@ object ValidadorNuevoPedido {
     fun item(item: ItemFormUi, pastel: PastelCatalogo?, config: ConfiguracionTamanos): ErroresItem {
         val porciones = item.porciones
         val multiploValido = config.multiplo > 0
+        val mezclaOrigen = item.publicacionId != null && !item.imagenReferenciaUriLocal.isNullOrBlank()
+        val requiereColores = !item.coloresOpcionales
 
         return ErroresItem(
             pastel = if (pastel == null) "Selecciona un pastel." else null,
@@ -56,12 +118,15 @@ object ValidadorNuevoPedido {
                     "Debe ser múltiplo de ${config.multiplo} entre ${config.porcionesMinimas} y ${config.porcionesMaximas}."
                 else -> null
             },
-            colorPrimario = if (item.colorPrimario.isBlank()) "Elige un color." else null,
-            colorSecundario = if (item.colorSecundario.isBlank()) "Elige un color." else null,
+            colorPrimario = if (requiereColores && item.colorPrimario.isBlank()) "Elige un color." else null,
+            colorSecundario = if (requiereColores && item.colorSecundario.isBlank()) "Elige un color." else null,
             dedicatoria = if (item.dedicatoria.length > config.dedicatoriaMaxCaracteres) {
                 "Máximo ${config.dedicatoriaMaxCaracteres} caracteres."
             } else null,
-            distribucion = distribucion(item, porciones, config)
+            distribucion = distribucion(item, porciones, config),
+            origen = if (mezclaOrigen) {
+                "No puedes combinar una publicación con una imagen de referencia en el mismo pastel."
+            } else null
         )
     }
 
@@ -83,10 +148,15 @@ object ValidadorNuevoPedido {
     }
 
     /** Convierte el item del formulario al modelo que se envía. Solo se llama con items ya validados. */
-    fun aNuevoItem(item: ItemFormUi, config: ConfiguracionTamanos): NuevoItemPedido? {
+    fun aNuevoItem(
+        item: ItemFormUi,
+        config: ConfiguracionTamanos,
+        imagenReferenciaId: Int? = null
+    ): NuevoItemPedido? {
         val pastelId = item.pastelId ?: return null
         val porciones = item.porciones ?: return null
-        if (item.colorPrimario.isBlank() || item.colorSecundario.isBlank()) return null
+        val requiereColores = !item.coloresOpcionales && imagenReferenciaId == null
+        if (requiereColores && (item.colorPrimario.isBlank() || item.colorSecundario.isBlank())) return null
 
         val distribucion = if (item.dividirEnTortas && porciones >= config.umbralDistribucion) {
             item.distribucion.mapNotNull { fila ->
@@ -100,9 +170,11 @@ object ValidadorNuevoPedido {
             pastelId = pastelId,
             rellenoId = item.rellenoId,
             porcionesTotales = porciones,
-            colorPrimario = item.colorPrimario,
-            colorSecundario = item.colorSecundario,
-            dedicatoria = item.dedicatoria.trim(),
+            colorPrimario = item.colorPrimario.trim().ifEmpty { null },
+            colorSecundario = item.colorSecundario.trim().ifEmpty { null },
+            dedicatoria = item.dedicatoria.trim().ifEmpty { null },
+            publicacionId = item.publicacionId,
+            imagenReferenciaId = if (item.publicacionId == null) imagenReferenciaId else null,
             distribucion = distribucion
         )
     }

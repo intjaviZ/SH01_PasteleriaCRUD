@@ -32,7 +32,9 @@ class PublicacionesMapperTest {
                   "imagen_url": "/api/v1/imagenes/90",
                   "sabor_id": 2,
                   "sabor_nombre": "Chocolate",
-                  "precio_base_porcion": 48.5,
+                  "porciones": 10,
+                  "precio_base_porcion": 25.0,
+                  "precio_total": 250.0,
                   "activa": true,
                   "fecha_publicacion": "2026-11-15T14:00:00Z",
                   "fecha_actualizacion": "2026-11-16T10:00:00Z"
@@ -54,7 +56,9 @@ class PublicacionesMapperTest {
         val pub = pagina.data.first()
         assertEquals("Dulce Aroma", pub.pasteleriaNombre)
         assertEquals("${NetworkConfig.SERVER_ORIGIN}/api/v1/imagenes/90", pub.imagenUrl)
-        assertEquals(0, BigDecimal("48.5").compareTo(pub.precioBasePorcion))
+        assertEquals(10, pub.porciones)
+        assertEquals(0, BigDecimal("25.0").compareTo(pub.precioBasePorcion))
+        assertEquals(0, BigDecimal("250.0").compareTo(pub.precioTotal))
         assertTrue(pub.activa)
     }
 

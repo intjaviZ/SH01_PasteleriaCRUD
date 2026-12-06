@@ -9,6 +9,9 @@ enum class CampoFechaPedido(val valorApi: String) {
 
 data class FiltroPedidos(
     val estado: EstadoPedido? = null,
+    val tipoEntrega: TipoEntrega? = null,
+    /** Solo lo respeta la API para CLIENTE. */
+    val pasteleriaId: Int? = null,
     val fechaDesde: LocalDate? = null,
     val fechaHasta: LocalDate? = null,
     val campoFecha: CampoFechaPedido = CampoFechaPedido.CREACION,

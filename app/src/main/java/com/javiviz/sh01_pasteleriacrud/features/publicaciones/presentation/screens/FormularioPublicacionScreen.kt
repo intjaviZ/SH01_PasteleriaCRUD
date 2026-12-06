@@ -2,6 +2,7 @@ package com.javiviz.sh01_pasteleriacrud.features.publicaciones.presentation.scre
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.javiviz.sh01_pasteleriacrud.core.hardware.imagen.presentation.rememberSelectorImagen
+import com.javiviz.sh01_pasteleriacrud.core.ui.comoMoneda
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.BannerMensaje
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.BotonPrincipal
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.CampoSelector
@@ -91,14 +93,50 @@ fun FormularioPublicacionScreen(
                     enabled = !uiState.guardando
                 )
 
+                CampoSelector(
+                    etiqueta = "Porciones del pastel",
+                    opciones = uiState.opcionesPorciones,
+                    seleccionado = uiState.porciones,
+                    etiquetaDe = { "$it porciones" },
+                    onSeleccion = viewModel::onPorcionesChange,
+                    error = uiState.errores.porciones,
+                    enabled = !uiState.guardando
+                )
+
                 CampoTexto(
                     valor = uiState.precioTexto,
                     onValorChange = viewModel::onPrecioChange,
-                    etiqueta = "Precio base por porción (MXN)",
+                    etiqueta = "Precio por rebanada / porción (MXN)",
                     error = uiState.errores.precio,
                     enabled = !uiState.guardando,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                 )
+
+                uiState.precioTotalCalculado?.let { total ->
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "Precio total (${uiState.porciones} porciones)",
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Text(
+                                text = total.comoMoneda(),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
 
                 OutlinedTextField(
                     value = uiState.descripcion,

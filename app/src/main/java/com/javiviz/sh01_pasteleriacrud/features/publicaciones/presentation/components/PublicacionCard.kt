@@ -107,11 +107,17 @@ fun PublicacionCard(
                     )
                     Spacer(Modifier.size(8.dp))
                     Text(
-                        text = "${publicacion.precioBasePorcion.comoMoneda()} / porción",
-                        style = MaterialTheme.typography.labelLarge,
+                        text = publicacion.precioTotal.comoMoneda(),
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
+
+                Text(
+                    text = "Para ${publicacion.porciones} porciones · ${publicacion.precioBasePorcion.comoMoneda()} c/u",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

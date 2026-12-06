@@ -144,9 +144,15 @@ fun PublicacionDetalleScreen(
                         }
 
                         Text(
-                            text = "${publicacion.precioBasePorcion.comoMoneda()} por porción",
-                            style = MaterialTheme.typography.titleMedium,
+                            text = publicacion.precioTotal.comoMoneda(),
+                            style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.primary
+                        )
+
+                        Text(
+                            text = "Para ${publicacion.porciones} porciones · ${publicacion.precioBasePorcion.comoMoneda()} por porción",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
                         Row(

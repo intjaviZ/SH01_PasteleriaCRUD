@@ -1,5 +1,7 @@
 package com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.screens
 
+import android.content.Context
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +17,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.javiviz.sh01_pasteleriacrud.core.model.Rol
@@ -24,7 +28,9 @@ import com.javiviz.sh01_pasteleriacrud.core.ui.components.EstadoCargando
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.EstadoError
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.EstadoPedido
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.components.AccionesPedido
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.components.AceptarCotizacionDialog
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.components.CancelarDialog
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.components.CotizarDialog
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.components.EntregarDialog
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.components.PagarDialog
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.components.PedidoDetalleContenido
@@ -32,8 +38,7 @@ import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.viewModel.D
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.viewModel.PedidoDetalleViewModel
 
 /**
- * Detalle de un pedido para ambos roles. El contenido es el mismo;
- * las acciones disponibles dependen del rol y del estado (ver AccionesPedido).
+ * Detalle de un pedido v1.3 para ambos roles.
  */
 @Composable
 fun PedidoDetalleScreen(
@@ -43,6 +48,7 @@ fun PedidoDetalleScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
     val pedido = uiState.pedido
     val error = uiState.error
 
@@ -76,9 +82,19 @@ fun PedidoDetalleScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                PedidoDetalleContenido(pedido = pedido, rol = rol)
+                PedidoDetalleContenido(
+                    pedido = pedido,
+                    rol = rol,
+                    onAbrirEnMaps = { lat, lng -> context.abrirEnGoogleMaps(lat, lng) }
+                )
 
-                // El cliente solo puede cancelar mientras el pedido siga ORDENADO.
+                if (rol == Rol.CLIENTE && pedido.estado == EstadoPedido.PENDIENTE_PRECIO) {
+                    BannerMensaje(
+                        texto = "Tu pedido está siendo revisado por la repostera para definir el precio final.",
+                        esError = false
+                    )
+                }
+
                 if (rol == Rol.CLIENTE && pedido.estado == EstadoPedido.PAGADO) {
                     BannerMensaje(
                         texto = "Tu pedido ya está pagado. Si necesitas cancelarlo, comunícate con la repostera.",
@@ -90,6 +106,8 @@ fun PedidoDetalleScreen(
                     estado = pedido.estado,
                     rol = rol,
                     procesando = uiState.procesando,
+                    onCotizar = { viewModel.abrirDialogo(DialogoPedido.COTIZAR) },
+                    onAceptarCotizacion = { viewModel.abrirDialogo(DialogoPedido.ACEPTAR_COTIZACION) },
                     onPagar = { viewModel.abrirDialogo(DialogoPedido.PAGAR) },
                     onEntregar = { viewModel.abrirDialogo(DialogoPedido.ENTREGAR) },
                     onCancelar = { viewModel.abrirDialogo(DialogoPedido.CANCELAR) }
@@ -107,13 +125,36 @@ fun PedidoDetalleScreen(
 
     if (pedido != null) {
         when (uiState.dialogo) {
-            DialogoPedido.PAGAR -> PagarDialog(
-                total = pedido.totalEstimado,
+            DialogoPedido.COTIZAR -> CotizarDialog(
+                precioActual = pedido.totalEstimado,
+                notasActuales = pedido.notasCotizacion,
+                esRecotizacion = pedido.estado == EstadoPedido.COTIZADO,
                 error = uiState.errorAccion,
                 procesando = uiState.procesando,
-                onConfirmar = viewModel::confirmarPago,
+                onConfirmar = viewModel::confirmarCotizacion,
                 onDismiss = viewModel::cerrarDialogo
             )
+
+            DialogoPedido.ACEPTAR_COTIZACION -> pedido.totalEstimado?.let { total ->
+                AceptarCotizacionDialog(
+                    totalCotizado = total,
+                    notasCotizacion = pedido.notasCotizacion,
+                    error = uiState.errorAccion,
+                    procesando = uiState.procesando,
+                    onConfirmar = viewModel::confirmarAceptarCotizacion,
+                    onDismiss = viewModel::cerrarDialogo
+                )
+            }
+
+            DialogoPedido.PAGAR -> pedido.totalEstimado?.let { total ->
+                PagarDialog(
+                    total = total,
+                    error = uiState.errorAccion,
+                    procesando = uiState.procesando,
+                    onConfirmar = viewModel::confirmarPago,
+                    onDismiss = viewModel::cerrarDialogo
+                )
+            }
 
             DialogoPedido.ENTREGAR -> EntregarDialog(
                 error = uiState.errorAccion,
@@ -131,5 +172,17 @@ fun PedidoDetalleScreen(
 
             null -> Unit
         }
+    }
+}
+
+private fun Context.abrirEnGoogleMaps(latitud: Double, longitud: Double) {
+    val geoIntent = Intent(Intent.ACTION_VIEW, "geo:$latitud,$longitud?q=$latitud,$longitud".toUri())
+    val abierto = runCatching { startActivity(geoIntent) }.isSuccess
+    if (!abierto) {
+        val webIntent = Intent(
+            Intent.ACTION_VIEW,
+            "https://maps.google.com/?q=$latitud,$longitud".toUri()
+        )
+        runCatching { startActivity(webIntent) }
     }
 }

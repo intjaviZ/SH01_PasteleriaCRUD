@@ -6,6 +6,7 @@ data class NuevaPublicacion(
     val titulo: String,
     val descripcion: String?,
     val saborId: Int,
+    val porciones: Int,
     val precioBasePorcion: BigDecimal,
     val imagenId: Int
 )

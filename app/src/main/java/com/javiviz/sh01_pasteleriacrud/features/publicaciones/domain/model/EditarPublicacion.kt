@@ -7,6 +7,7 @@ data class EditarPublicacion(
     val titulo: String? = null,
     val descripcion: String? = null,
     val saborId: Int? = null,
+    val porciones: Int? = null,
     val precioBasePorcion: BigDecimal? = null,
     val imagenId: Int? = null
 )

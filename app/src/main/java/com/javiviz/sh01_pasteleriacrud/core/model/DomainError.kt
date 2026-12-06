@@ -20,6 +20,9 @@ sealed class DomainError(override val message: String) : Exception(message) {
     /** 409: el pedido no puede pasar a ese estado desde el actual. */
     data class TransicionInvalida(val detalle: String) : DomainError(detalle)
 
+    /** 409: la repostera actualizó el precio cotizado mientras el cliente revisaba el pedido. */
+    data class CotizacionCambiada(val detalle: String) : DomainError(detalle)
+
     /** 400 / 422 que no tienen un tipo propio todavía. */
     data class SolicitudInvalida(
         val codigo: String?,

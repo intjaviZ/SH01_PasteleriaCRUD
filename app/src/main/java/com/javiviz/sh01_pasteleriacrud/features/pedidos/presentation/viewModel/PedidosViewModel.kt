@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.javiviz.sh01_pasteleriacrud.core.ui.mensajeParaUsuario
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.EstadoPedido
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.FiltroPedidos
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.TipoEntrega
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.usecase.ListarPedidosUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -17,7 +18,7 @@ import javax.inject.Inject
 
 /**
  * Sirve a los dos roles: la API ya devuelve solo los pedidos del cliente
- * o todos los de la repostera según el token, así que aquí no hay lógica por rol.
+ * o todos los de la pastelería de la repostera según el token.
  */
 @HiltViewModel
 class PedidosViewModel @Inject constructor(
@@ -39,6 +40,12 @@ class PedidosViewModel @Inject constructor(
         cargarPagina(1)
     }
 
+    fun onFiltroTipoEntregaChange(tipoEntrega: TipoEntrega?) {
+        if (tipoEntrega == _uiState.value.tipoEntregaFiltro) return
+        _uiState.update { it.copy(tipoEntregaFiltro = tipoEntrega, pedidos = emptyList(), hayMas = false) }
+        cargarPagina(1)
+    }
+
     fun recargar() = cargarPagina(1)
 
     fun cargarMas() {
@@ -57,8 +64,10 @@ class PedidosViewModel @Inject constructor(
         }
 
         cargaJob = viewModelScope.launch {
+            val actual = _uiState.value
             val filtro = FiltroPedidos(
-                estado = _uiState.value.estadoFiltro,
+                estado = actual.estadoFiltro,
+                tipoEntrega = actual.tipoEntregaFiltro,
                 page = pagina,
                 limit = TAMANO_PAGINA
             )

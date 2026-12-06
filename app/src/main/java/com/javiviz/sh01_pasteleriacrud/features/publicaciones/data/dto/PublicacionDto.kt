@@ -13,7 +13,9 @@ data class PublicacionDto(
     @SerialName("imagen_url") val imagenUrl: String,
     @SerialName("sabor_id") val saborId: Int,
     @SerialName("sabor_nombre") val saborNombre: String,
+    val porciones: Int = 10,
     @SerialName("precio_base_porcion") val precioBasePorcion: Double,
+    @SerialName("precio_total") val precioTotal: Double? = null,
     val activa: Boolean = true,
     @SerialName("fecha_publicacion") val fechaPublicacion: String,
     @SerialName("fecha_actualizacion") val fechaActualizacion: String? = null

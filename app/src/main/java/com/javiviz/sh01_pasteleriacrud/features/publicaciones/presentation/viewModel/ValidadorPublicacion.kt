@@ -7,6 +7,7 @@ import java.math.BigDecimal
  *  - titulo: 3 a 80 caracteres
  *  - descripcion: opcional, máx. 500 caracteres
  *  - saborId: obligatorio
+ *  - porciones: obligatorio y dentro de las opciones permitidas (múltiplo de 10 entre 10 y 100)
  *  - precioBasePorcion: > 0, máx. 2 decimales
  *  - imagen: obligatoria al crear; opcional al editar si ya existe una foto previa
  */
@@ -33,6 +34,13 @@ object ValidadorPublicacion {
             "Selecciona el sabor base del pastel."
         } else null
 
+        val errorPorciones = when {
+            state.porciones == null -> "Selecciona para cuántas porciones es el pastel."
+            state.opcionesPorciones.isNotEmpty() && state.porciones !in state.opcionesPorciones ->
+                "Selecciona una cantidad válida de porciones."
+            else -> null
+        }
+
         val errorPrecio = validarPrecio(state.precioTexto)
 
         val tieneImagen = !state.imagenUriLocal.isNullOrBlank() ||
@@ -45,6 +53,7 @@ object ValidadorPublicacion {
             titulo = errorTitulo,
             descripcion = errorDescripcion,
             sabor = errorSabor,
+            porciones = errorPorciones,
             precio = errorPrecio,
             imagen = errorImagen
         )

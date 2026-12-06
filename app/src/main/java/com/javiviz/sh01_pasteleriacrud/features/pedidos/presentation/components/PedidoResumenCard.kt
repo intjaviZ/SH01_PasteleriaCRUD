@@ -6,8 +6,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocalShipping
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,10 +26,10 @@ import com.javiviz.sh01_pasteleriacrud.core.ui.comoMoneda
 import com.javiviz.sh01_pasteleriacrud.core.ui.esHoy
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.EstadoPedido
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.PedidoResumen
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.TipoEntrega
 
 /**
- * Tarjeta de la lista. Misma base para los dos roles; la repostera además ve
- * de qué cliente es el pedido y qué entregas son para hoy.
+ * Tarjeta de la lista. Muestra pastelería (para cliente), tipo de entrega y total o "Por cotizar".
  */
 @Composable
 fun PedidoResumenCard(
@@ -34,7 +39,10 @@ fun PedidoResumenCard(
     modifier: Modifier = Modifier
 ) {
     val esRepostera = rol == Rol.REPOSTERA
-    val pendiente = pedido.estado == EstadoPedido.ORDENADO || pedido.estado == EstadoPedido.PAGADO
+    val pendiente = pedido.estado == EstadoPedido.PENDIENTE_PRECIO ||
+        pedido.estado == EstadoPedido.COTIZADO ||
+        pedido.estado == EstadoPedido.ORDENADO ||
+        pedido.estado == EstadoPedido.PAGADO
     val entregaHoy = esRepostera && pendiente && pedido.fechaEntregaEsperada.esHoy()
 
     Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
@@ -53,6 +61,23 @@ fun PedidoResumenCard(
 
             if (esRepostera) {
                 Text(text = "Cliente #${pedido.clienteId}", style = MaterialTheme.typography.bodyMedium)
+            } else {
+                pedido.pasteleria?.let { past ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Storefront,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = past.nombre,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -76,6 +101,25 @@ fun PedidoResumenCard(
                 }
             }
 
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = if (pedido.tipoEntrega == TipoEntrega.DOMICILIO) {
+                        Icons.Default.LocalShipping
+                    } else {
+                        Icons.Default.Storefront
+                    },
+                    contentDescription = null,
+                    modifier = Modifier.size(15.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = pedido.tipoEntrega.etiqueta(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -86,8 +130,13 @@ fun PedidoResumenCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = pedido.totalEstimado.comoMoneda(),
-                    style = MaterialTheme.typography.titleSmall
+                    text = pedido.totalEstimado?.comoMoneda() ?: "Por cotizar",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (pedido.totalEstimado == null) {
+                        MaterialTheme.colorScheme.secondary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    }
                 )
             }
         }

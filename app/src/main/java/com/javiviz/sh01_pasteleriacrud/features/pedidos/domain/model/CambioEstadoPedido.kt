@@ -4,13 +4,14 @@ import com.javiviz.sh01_pasteleriacrud.core.model.Rol
 import java.math.BigDecimal
 import java.time.Instant
 
-/** Respuesta resumida de /pagar, /entregar y /cancelar. Los campos opcionales dependen de la operación. */
+/** Respuesta resumida de /cotizar, /aceptar-cotizacion, /pagar, /entregar y /cancelar. */
 data class CambioEstadoPedido(
     val id: Int,
     val estado: EstadoPedido,
-    /** fecha_pago, fecha_entrega_real o fecha_cancelacion según la operación. */
     val fechaCambio: Instant?,
-    val montoRecibido: BigDecimal?,
-    val motivoCancelacion: String?,
-    val canceladoPor: Rol?
+    val totalEstimado: BigDecimal? = null,
+    val notasCotizacion: String? = null,
+    val montoRecibido: BigDecimal? = null,
+    val motivoCancelacion: String? = null,
+    val canceladoPor: Rol? = null
 )

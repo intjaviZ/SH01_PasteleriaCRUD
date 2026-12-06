@@ -12,7 +12,9 @@ data class Publicacion(
     val imagenUrl: String,
     val saborId: Int,
     val saborNombre: String,
+    val porciones: Int = 10,
     val precioBasePorcion: BigDecimal,
+    val precioTotal: BigDecimal = precioBasePorcion.multiply(BigDecimal(porciones)),
     val activa: Boolean,
     val fechaPublicacion: Instant,
     val fechaActualizacion: Instant? = null

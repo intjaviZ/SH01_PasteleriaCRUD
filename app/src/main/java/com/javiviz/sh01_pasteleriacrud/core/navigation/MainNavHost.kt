@@ -83,8 +83,10 @@ fun MainNavHost(
                                 pasteleriaId = publicacion.pasteleriaId,
                                 publicacionId = publicacion.id,
                                 saborId = publicacion.saborId,
+                                porciones = publicacion.porciones,
                                 precioBase = publicacion.precioBasePorcion.toPlainString(),
-                                publicacionTitulo = publicacion.titulo
+                                publicacionTitulo = publicacion.titulo,
+                                publicacionImagenUrl = publicacion.imagenUrl
                             )
                         )
                     },
@@ -162,11 +164,19 @@ fun MainNavHost(
                     type = NavType.IntType
                     defaultValue = -1
                 },
+                navArgument(Rutas.ARG_PORCIONES) {
+                    type = NavType.IntType
+                    defaultValue = -1
+                },
                 navArgument(Rutas.ARG_PRECIO_BASE) {
                     type = NavType.StringType
                     defaultValue = ""
                 },
                 navArgument(Rutas.ARG_PUBLICACION_TITULO) {
+                    type = NavType.StringType
+                    defaultValue = ""
+                },
+                navArgument(Rutas.ARG_PUBLICACION_IMAGEN_URL) {
                     type = NavType.StringType
                     defaultValue = ""
                 }

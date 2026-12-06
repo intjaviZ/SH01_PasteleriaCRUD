@@ -9,11 +9,15 @@ data class ItemPedido(
     val rellenoId: Int?,
     val rellenoNombre: String?,
     val porcionesTotales: Int,
-    val colorPrimario: String,
-    val colorSecundario: String,
-    val dedicatoria: String,
-    val precioUnitario: BigDecimal,
+    val colorPrimario: String?,
+    val colorSecundario: String?,
+    val dedicatoria: String?,
+    val precioUnitario: BigDecimal?,
+    val publicacionId: Int? = null,
+    val publicacionTitulo: String? = null,
+    val imagenReferenciaId: Int? = null,
+    val imagenReferenciaUrl: String? = null,
     val distribucion: List<DistribucionTorta>
 ) {
-    fun subtotal(): BigDecimal = precioUnitario.multiply(BigDecimal(porcionesTotales))
+    fun subtotal(): BigDecimal? = precioUnitario?.multiply(BigDecimal(porcionesTotales))
 }

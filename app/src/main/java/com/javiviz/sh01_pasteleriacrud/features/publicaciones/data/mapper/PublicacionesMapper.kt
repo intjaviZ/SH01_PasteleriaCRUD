@@ -16,6 +16,7 @@ import com.javiviz.sh01_pasteleriacrud.features.publicaciones.domain.model.Pagin
 import com.javiviz.sh01_pasteleriacrud.features.publicaciones.domain.model.PaginaPublicaciones
 import com.javiviz.sh01_pasteleriacrud.features.publicaciones.domain.model.Pasteleria
 import com.javiviz.sh01_pasteleriacrud.features.publicaciones.domain.model.Publicacion
+import java.math.BigDecimal
 
 fun PasteleriaDto.toPasteleria(): Pasteleria = Pasteleria(
     id = id,
@@ -38,20 +39,26 @@ fun PasteleriasPaginadasDto.toPaginaPastelerias(): PaginaPastelerias {
     )
 }
 
-fun PublicacionDto.toPublicacion(): Publicacion = Publicacion(
-    id = id,
-    pasteleriaId = pasteleriaId,
-    pasteleriaNombre = pasteleriaNombre,
-    titulo = titulo,
-    descripcion = descripcion,
-    imagenUrl = UrlImagenesHelper.resolverUrl(imagenUrl) ?: imagenUrl,
-    saborId = saborId,
-    saborNombre = saborNombre,
-    precioBasePorcion = precioBasePorcion.toBigDecimal(),
-    activa = activa,
-    fechaPublicacion = fechaPublicacion.toInstantOrThrow(),
-    fechaActualizacion = fechaActualizacion?.toInstantOrThrow()
-)
+fun PublicacionDto.toPublicacion(): Publicacion {
+    val precioPorcion = precioBasePorcion.toBigDecimal()
+    val total = precioTotal?.toBigDecimal() ?: precioPorcion.multiply(BigDecimal(porciones))
+    return Publicacion(
+        id = id,
+        pasteleriaId = pasteleriaId,
+        pasteleriaNombre = pasteleriaNombre,
+        titulo = titulo,
+        descripcion = descripcion,
+        imagenUrl = UrlImagenesHelper.resolverUrl(imagenUrl) ?: imagenUrl,
+        saborId = saborId,
+        saborNombre = saborNombre,
+        porciones = porciones,
+        precioBasePorcion = precioPorcion,
+        precioTotal = total,
+        activa = activa,
+        fechaPublicacion = fechaPublicacion.toInstantOrThrow(),
+        fechaActualizacion = fechaActualizacion?.toInstantOrThrow()
+    )
+}
 
 fun PublicacionesPaginadasDto.toPaginaPublicaciones(): PaginaPublicaciones {
     val lista = data.map { it.toPublicacion() }
@@ -76,6 +83,7 @@ fun NuevaPublicacion.toRequestDto(): CrearPublicacionRequestDto = CrearPublicaci
     titulo = titulo.trim(),
     descripcion = descripcion?.trim()?.takeIf { it.isNotEmpty() },
     saborId = saborId,
+    porciones = porciones,
     precioBasePorcion = precioBasePorcion.toDouble(),
     imagenId = imagenId
 )
@@ -84,6 +92,7 @@ fun EditarPublicacion.toRequestDto(): EditarPublicacionRequestDto = EditarPublic
     titulo = titulo?.trim(),
     descripcion = descripcion?.trim(),
     saborId = saborId,
+    porciones = porciones,
     precioBasePorcion = precioBasePorcion?.toDouble(),
     imagenId = imagenId
 )

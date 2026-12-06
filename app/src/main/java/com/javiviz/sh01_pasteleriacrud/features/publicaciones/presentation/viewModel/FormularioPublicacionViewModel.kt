@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.javiviz.sh01_pasteleriacrud.core.navigation.Rutas
 import com.javiviz.sh01_pasteleriacrud.core.ui.mensajeParaUsuario
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.usecase.ObtenerConfiguracionTamanosUseCase
 import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.usecase.ObtenerPastelesUseCase
 import com.javiviz.sh01_pasteleriacrud.features.imagenes.domain.model.PropositoImagen
 import com.javiviz.sh01_pasteleriacrud.features.imagenes.domain.usecase.SubirImagenUseCase
@@ -25,13 +26,13 @@ import javax.inject.Inject
 
 /**
  * Formulario de creación y edición de publicaciones (solo REPOSTERA).
- * En creación ejecuta el flujo en 2 pasos: `POST /imagenes` (`PUBLICACION`) → `POST /publicaciones`.
- * En edición sube imagen solo si el usuario eligió una nueva foto y envía `PATCH` parcial.
+ * Incluye `porciones` y calcula en vivo el `precio_total` (`precio_base_porcion × porciones`).
  */
 @HiltViewModel
 class FormularioPublicacionViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val obtenerPastelesUseCase: ObtenerPastelesUseCase,
+    private val obtenerConfiguracionTamanosUseCase: ObtenerConfiguracionTamanosUseCase,
     private val obtenerPublicacionDetalleUseCase: ObtenerPublicacionDetalleUseCase,
     private val subirImagenUseCase: SubirImagenUseCase,
     private val crearPublicacionUseCase: CrearPublicacionUseCase,
@@ -60,11 +61,13 @@ class FormularioPublicacionViewModel @Inject constructor(
         _uiState.update { it.copy(cargandoInicial = true, errorCarga = null) }
         viewModelScope.launch {
             val saboresDeferred = async { obtenerPastelesUseCase() }
+            val configDeferred = async { obtenerConfiguracionTamanosUseCase() }
             val detalleDeferred = publicacionId?.let { id ->
                 async { obtenerPublicacionDetalleUseCase(id) }
             }
 
             val resSabores = saboresDeferred.await()
+            val resConfig = configDeferred.await()
             val resDetalle = detalleDeferred?.await()
 
             val error = resSabores.exceptionOrNull() ?: resDetalle?.exceptionOrNull()
@@ -76,6 +79,9 @@ class FormularioPublicacionViewModel @Inject constructor(
             }
 
             val sabores = resSabores.getOrDefault(emptyList())
+            val opcionesPorciones = resConfig.getOrNull()?.opcionesPorciones
+                ?.takeIf { it.isNotEmpty() }
+                ?: FormularioPublicacionUiState.OPCIONES_PORCIONES_DEFECTO
             val detalle = resDetalle?.getOrNull()
             publicacionOriginal = detalle
 
@@ -83,9 +89,11 @@ class FormularioPublicacionViewModel @Inject constructor(
                 s.copy(
                     cargandoInicial = false,
                     sabores = sabores,
+                    opcionesPorciones = opcionesPorciones,
                     titulo = detalle?.titulo ?: s.titulo,
                     descripcion = detalle?.descripcion.orEmpty(),
                     saborId = detalle?.saborId ?: s.saborId,
+                    porciones = detalle?.porciones ?: s.porciones ?: opcionesPorciones.firstOrNull(),
                     precioTexto = detalle?.precioBasePorcion?.stripTrailingZeros()?.toPlainString() ?: s.precioTexto,
                     imagenUrlActual = detalle?.imagenUrl
                 )
@@ -118,6 +126,16 @@ class FormularioPublicacionViewModel @Inject constructor(
             it.copy(
                 saborId = saborId,
                 errores = it.errores.copy(sabor = null),
+                errorGeneral = null
+            )
+        }
+    }
+
+    fun onPorcionesChange(porciones: Int) {
+        _uiState.update {
+            it.copy(
+                porciones = porciones,
+                errores = it.errores.copy(porciones = null),
                 errorGeneral = null
             )
         }
@@ -159,6 +177,7 @@ class FormularioPublicacionViewModel @Inject constructor(
         }
 
         val saborId = actual.saborId ?: return
+        val porciones = actual.porciones ?: return
         val precio = ValidadorPublicacion.parsearPrecio(actual.precioTexto) ?: return
 
         _uiState.update { it.copy(guardando = true, errorGeneral = null, errores = errores) }
@@ -193,6 +212,7 @@ class FormularioPublicacionViewModel @Inject constructor(
                         titulo = actual.titulo.trim(),
                         descripcion = actual.descripcion.trim().ifEmpty { null },
                         saborId = saborId,
+                        porciones = porciones,
                         precioBasePorcion = precio,
                         imagenId = imagenId
                     )
@@ -205,6 +225,7 @@ class FormularioPublicacionViewModel @Inject constructor(
                     titulo = if (orig == null || tituloLimpio != orig.titulo) tituloLimpio else null,
                     descripcion = if (orig == null || descLimpia != orig.descripcion.orEmpty()) descLimpia else null,
                     saborId = if (orig == null || saborId != orig.saborId) saborId else null,
+                    porciones = if (orig == null || porciones != orig.porciones) porciones else null,
                     precioBasePorcion = if (orig == null || precio.compareTo(orig.precioBasePorcion) != 0) precio else null,
                     imagenId = nuevoImagenId
                 )
