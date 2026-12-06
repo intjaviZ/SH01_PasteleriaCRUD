@@ -15,6 +15,9 @@ import com.javiviz.sh01_pasteleriacrud.features.main.presentation.components.Rut
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.screens.NuevoPedidoScreen
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.screens.PedidoDetalleScreen
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.screens.PedidosScreen
+import com.javiviz.sh01_pasteleriacrud.features.publicaciones.presentation.screens.FormularioPublicacionScreen
+import com.javiviz.sh01_pasteleriacrud.features.publicaciones.presentation.screens.PublicacionDetalleScreen
+import com.javiviz.sh01_pasteleriacrud.features.publicaciones.presentation.screens.PublicacionesScreen
 import com.javiviz.sh01_pasteleriacrud.features.reportes.presentation.screens.ReportesScreen
 
 /**
@@ -36,6 +39,88 @@ fun MainNavHost(
         startDestination = Rutas.PEDIDOS,
         modifier = modifier
     ) {
+        composable(Rutas.PUBLICACIONES) { entry ->
+            val refrescar by entry.savedStateHandle
+                .getStateFlow(Rutas.CLAVE_REFRESCAR_PUBLICACIONES, false)
+                .collectAsStateWithLifecycle()
+
+            RutaProtegida(Destinos.Publicaciones, rol, volverAInicio) {
+                PublicacionesScreen(
+                    rol = rol,
+                    refrescar = refrescar,
+                    onRefrescado = {
+                        entry.savedStateHandle[Rutas.CLAVE_REFRESCAR_PUBLICACIONES] = false
+                    },
+                    onPublicacionClick = { id ->
+                        navController.navigate(Rutas.detallePublicacion(id))
+                    },
+                    onNuevaPublicacion = {
+                        navController.navigate(Rutas.CREAR_PUBLICACION)
+                    }
+                )
+            }
+        }
+
+        composable(
+            route = Rutas.DETALLE_PUBLICACION_PATRON,
+            arguments = listOf(navArgument(Rutas.ARG_PUBLICACION_ID) { type = NavType.IntType })
+        ) { entry ->
+            val refrescar by entry.savedStateHandle
+                .getStateFlow(Rutas.CLAVE_REFRESCAR_DETALLE_PUBLICACION, false)
+                .collectAsStateWithLifecycle()
+
+            RutaProtegida(Destinos.DetallePublicacion, rol, volverAInicio) {
+                PublicacionDetalleScreen(
+                    rol = rol,
+                    refrescar = refrescar,
+                    onRefrescado = {
+                        entry.savedStateHandle[Rutas.CLAVE_REFRESCAR_DETALLE_PUBLICACION] = false
+                    },
+                    onPublicacionModificada = { navController.marcarPublicacionesParaRefrescar() },
+                    onPedirEstePastel = { publicacion ->
+                        navController.navigate(
+                            Rutas.nuevoPedido(
+                                pasteleriaId = publicacion.pasteleriaId,
+                                publicacionId = publicacion.id,
+                                saborId = publicacion.saborId,
+                                precioBase = publicacion.precioBasePorcion.toPlainString(),
+                                publicacionTitulo = publicacion.titulo
+                            )
+                        )
+                    },
+                    onEditarPublicacion = { id ->
+                        navController.navigate(Rutas.editarPublicacion(id))
+                    }
+                )
+            }
+        }
+
+        composable(Rutas.CREAR_PUBLICACION) {
+            RutaProtegida(Destinos.CrearPublicacion, rol, volverAInicio) {
+                FormularioPublicacionScreen(
+                    onGuardadoExitoso = {
+                        navController.marcarPublicacionesParaRefrescar()
+                        navController.popBackStack()
+                    }
+                )
+            }
+        }
+
+        composable(
+            route = Rutas.EDITAR_PUBLICACION_PATRON,
+            arguments = listOf(navArgument(Rutas.ARG_PUBLICACION_ID) { type = NavType.IntType })
+        ) {
+            RutaProtegida(Destinos.EditarPublicacion, rol, volverAInicio) {
+                FormularioPublicacionScreen(
+                    onGuardadoExitoso = {
+                        navController.marcarPublicacionesParaRefrescar()
+                        navController.marcarDetallePublicacionParaRefrescar()
+                        navController.popBackStack()
+                    }
+                )
+            }
+        }
+
         composable(Rutas.CATALOGO) {
             RutaProtegida(Destinos.Catalogo, rol, volverAInicio) {
                 CatalogoScreen(
@@ -62,14 +147,38 @@ fun MainNavHost(
             }
         }
 
-        composable(Rutas.NUEVO_PEDIDO) {
+        composable(
+            route = Rutas.NUEVO_PEDIDO_PATRON,
+            arguments = listOf(
+                navArgument(Rutas.ARG_PASTELERIA_ID) {
+                    type = NavType.IntType
+                    defaultValue = -1
+                },
+                navArgument(Rutas.ARG_PUBLICACION_ID) {
+                    type = NavType.IntType
+                    defaultValue = -1
+                },
+                navArgument(Rutas.ARG_SABOR_ID) {
+                    type = NavType.IntType
+                    defaultValue = -1
+                },
+                navArgument(Rutas.ARG_PRECIO_BASE) {
+                    type = NavType.StringType
+                    defaultValue = ""
+                },
+                navArgument(Rutas.ARG_PUBLICACION_TITULO) {
+                    type = NavType.StringType
+                    defaultValue = ""
+                }
+            )
+        ) {
             RutaProtegida(Destinos.NuevoPedido, rol, volverAInicio) {
                 NuevoPedidoScreen(
                     onPedidoCreado = { id ->
                         navController.marcarPedidosParaRefrescar()
                         // El formulario sale del historial: al volver desde el detalle no reaparece.
                         navController.navigate(Rutas.detallePedido(id)) {
-                            popUpTo(Rutas.NUEVO_PEDIDO) { inclusive = true }
+                            popUpTo(Rutas.NUEVO_PEDIDO_PATRON) { inclusive = true }
                         }
                     }
                 )
@@ -100,5 +209,20 @@ fun MainNavHost(
 private fun NavHostController.marcarPedidosParaRefrescar() {
     runCatching {
         getBackStackEntry(Rutas.PEDIDOS).savedStateHandle[Rutas.CLAVE_REFRESCAR_PEDIDOS] = true
+    }
+}
+
+private fun NavHostController.marcarPublicacionesParaRefrescar() {
+    runCatching {
+        getBackStackEntry(Rutas.PUBLICACIONES)
+            .savedStateHandle[Rutas.CLAVE_REFRESCAR_PUBLICACIONES] = true
+    }
+}
+
+private fun NavHostController.marcarDetallePublicacionParaRefrescar() {
+    runCatching {
+        previousBackStackEntry
+            ?.savedStateHandle
+            ?.set(Rutas.CLAVE_REFRESCAR_DETALLE_PUBLICACION, true)
     }
 }

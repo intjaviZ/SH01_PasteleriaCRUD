@@ -80,7 +80,7 @@ fun DrawerContenido(
                 icon = if (destino.icono != null) {
                     { Icon(destino.icono, contentDescription = null) }
                 } else null,
-                selected = rutaActual == destino.ruta,
+                selected = destino.coincideCon(rutaActual),
                 onClick = { onDestinoClick(destino) },
                 modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
             )

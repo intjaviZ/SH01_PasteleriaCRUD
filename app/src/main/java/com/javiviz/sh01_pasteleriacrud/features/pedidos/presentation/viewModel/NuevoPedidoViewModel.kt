@@ -1,7 +1,9 @@
 package com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.viewModel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.javiviz.sh01_pasteleriacrud.core.navigation.Rutas
 import com.javiviz.sh01_pasteleriacrud.core.ui.mensajeParaUsuario
 import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.usecase.ObtenerConfiguracionTamanosUseCase
 import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.usecase.ObtenerPastelesUseCase
@@ -23,13 +25,14 @@ import javax.inject.Inject
 /** Formulario de pedido nuevo (solo CLIENTE). Necesita el catálogo para armar las opciones. */
 @HiltViewModel
 class NuevoPedidoViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     private val obtenerPastelesUseCase: ObtenerPastelesUseCase,
     private val obtenerRellenosUseCase: ObtenerRellenosUseCase,
     private val obtenerConfiguracionTamanosUseCase: ObtenerConfiguracionTamanosUseCase,
     private val crearPedidoUseCase: CrearPedidoUseCase
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(NuevoPedidoUiState())
+    private val _uiState = MutableStateFlow(crearEstadoInicial(savedStateHandle))
     val uiState: StateFlow<NuevoPedidoUiState> = _uiState.asStateFlow()
 
     /** El item inicial usa uid 0; los siguientes (items y filas de distribución) parten de aquí. */
@@ -37,6 +40,26 @@ class NuevoPedidoViewModel @Inject constructor(
 
     init {
         cargarCatalogo()
+    }
+
+    private fun crearEstadoInicial(savedStateHandle: SavedStateHandle): NuevoPedidoUiState {
+        val pasteleriaId = savedStateHandle.get<Int>(Rutas.ARG_PASTELERIA_ID)?.takeIf { it > 0 }
+        val publicacionId = savedStateHandle.get<Int>(Rutas.ARG_PUBLICACION_ID)?.takeIf { it > 0 }
+        val saborId = savedStateHandle.get<Int>(Rutas.ARG_SABOR_ID)?.takeIf { it > 0 }
+        val precioBase = savedStateHandle.get<String>(Rutas.ARG_PRECIO_BASE)
+            ?.takeIf { it.isNotBlank() }
+            ?.let { Rutas.decodificar(it).toBigDecimalOrNull() }
+        val titulo = savedStateHandle.get<String>(Rutas.ARG_PUBLICACION_TITULO)
+            ?.takeIf { it.isNotBlank() }
+            ?.let { Rutas.decodificar(it) }
+
+        return NuevoPedidoUiState(
+            pasteleriaId = pasteleriaId,
+            publicacionId = publicacionId,
+            publicacionTitulo = titulo,
+            precioBasePublicacion = precioBase,
+            items = listOf(ItemFormUi(uid = 0, pastelId = saborId))
+        )
     }
 
     // ---------------- Catálogo ----------------

@@ -3,6 +3,7 @@ package com.javiviz.sh01_pasteleriacrud.core.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -17,12 +18,40 @@ data class Destino(
     val titulo: String,
     val icono: ImageVector? = null,
     val rolesPermitidos: Set<Rol> = Rol.entries.toSet(),
-    val enDrawer: Boolean = false
+    val enDrawer: Boolean = false,
+    val rutaPatron: String? = null
 ) {
     fun permiteA(rol: Rol): Boolean = rol in rolesPermitidos
+
+    fun coincideCon(rutaActual: String?): Boolean =
+        rutaActual != null && (rutaActual == ruta || rutaActual == rutaPatron)
 }
 
 object Destinos {
+
+    val Publicaciones = Destino(
+        ruta = Rutas.PUBLICACIONES,
+        titulo = "Publicaciones",
+        icono = Icons.Default.PhotoLibrary,
+        enDrawer = true
+    )
+
+    val DetallePublicacion = Destino(
+        ruta = Rutas.DETALLE_PUBLICACION_PATRON,
+        titulo = "Detalle de publicación"
+    )
+
+    val CrearPublicacion = Destino(
+        ruta = Rutas.CREAR_PUBLICACION,
+        titulo = "Nueva publicación",
+        rolesPermitidos = setOf(Rol.REPOSTERA)
+    )
+
+    val EditarPublicacion = Destino(
+        ruta = Rutas.EDITAR_PUBLICACION_PATRON,
+        titulo = "Editar publicación",
+        rolesPermitidos = setOf(Rol.REPOSTERA)
+    )
 
     val Catalogo = Destino(
         ruta = Rutas.CATALOGO,
@@ -40,6 +69,7 @@ object Destinos {
 
     val NuevoPedido = Destino(
         ruta = Rutas.NUEVO_PEDIDO,
+        rutaPatron = Rutas.NUEVO_PEDIDO_PATRON,
         titulo = "Nuevo pedido",
         icono = Icons.Default.Add,
         rolesPermitidos = setOf(Rol.CLIENTE),
@@ -60,9 +90,19 @@ object Destinos {
         enDrawer = true
     )
 
-    val todos = listOf(Catalogo, Pedidos, NuevoPedido, DetallePedido, Reportes)
+    val todos = listOf(
+        Publicaciones,
+        DetallePublicacion,
+        CrearPublicacion,
+        EditarPublicacion,
+        Catalogo,
+        Pedidos,
+        NuevoPedido,
+        DetallePedido,
+        Reportes
+    )
 
     fun paraDrawer(rol: Rol): List<Destino> = todos.filter { it.enDrawer && it.permiteA(rol) }
 
-    fun deRuta(ruta: String?): Destino? = todos.firstOrNull { it.ruta == ruta }
+    fun deRuta(ruta: String?): Destino? = todos.firstOrNull { it.coincideCon(ruta) }
 }

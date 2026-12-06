@@ -58,6 +58,12 @@ data class NuevoPedidoUiState(
     val rellenos: List<Relleno> = emptyList(),
     val config: ConfiguracionTamanos? = null,
 
+    /** Datos precargados cuando el cliente llega desde "Pedir este pastel" en Publicaciones. */
+    val pasteleriaId: Int? = null,
+    val publicacionId: Int? = null,
+    val publicacionTitulo: String? = null,
+    val precioBasePublicacion: BigDecimal? = null,
+
     val fechaEntrega: LocalDate? = null,
     val horaEntrega: Int? = null,
     val erroresFecha: ErroresFechaEntrega = ErroresFechaEntrega(),
@@ -71,11 +77,15 @@ data class NuevoPedidoUiState(
 ) {
     /** Vista previa: precio base por porción x porciones de cada item (el servidor calcula el total oficial). */
     val totalEstimado: BigDecimal
-        get() = items.fold(BigDecimal.ZERO) { acumulado, item ->
-            val pastel = pasteles.firstOrNull { it.id == item.pastelId }
+        get() = items.foldIndexed(BigDecimal.ZERO) { indice, acumulado, item ->
             val porciones = item.porciones
-            if (pastel != null && porciones != null) {
-                acumulado + pastel.precioBasePorcion.multiply(BigDecimal(porciones))
+            val precioPorcion = if (indice == 0 && publicacionId != null && precioBasePublicacion != null) {
+                precioBasePublicacion
+            } else {
+                pasteles.firstOrNull { it.id == item.pastelId }?.precioBasePorcion
+            }
+            if (precioPorcion != null && porciones != null) {
+                acumulado + precioPorcion.multiply(BigDecimal(porciones))
             } else {
                 acumulado
             }

@@ -71,6 +71,18 @@ fun NuevoPedidoScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                uiState.publicacionTitulo?.let { tituloPub ->
+                    item {
+                        val detallePrecio = uiState.precioBasePublicacion
+                            ?.let { " (${it.comoMoneda()}/porción)" }
+                            .orEmpty()
+                        BannerMensaje(
+                            texto = "Basado en la publicación: $tituloPub$detallePrecio",
+                            esError = false
+                        )
+                    }
+                }
+
                 item {
                     SelectorFechaEntrega(
                         fecha = uiState.fechaEntrega,
