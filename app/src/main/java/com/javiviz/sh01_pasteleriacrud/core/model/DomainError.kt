@@ -12,6 +12,10 @@ sealed class DomainError(override val message: String) : Exception(message) {
     data object NoEncontrado : DomainError("No se encontró el recurso solicitado.")
     data object EmailDuplicado : DomainError("Ya existe una cuenta con ese email.")
     data object PasswordDebil : DomainError("La contraseña debe tener al menos 8 caracteres.")
+    data object ImagenDemasiadoGrande : DomainError("La imagen supera el tamaño máximo permitido (5 MB).")
+    data object FormatoImagenNoSoportado : DomainError("Formato de imagen no soportado. Usa JPG, PNG o WEBP.")
+    data object PermisoUbicacionDenegado : DomainError("No se otorgó permiso de ubicación.")
+    data object UbicacionNoDisponible : DomainError("No se pudo obtener tu ubicación actual. Verifica que el GPS esté activo.")
 
     /** 409: el pedido no puede pasar a ese estado desde el actual. */
     data class TransicionInvalida(val detalle: String) : DomainError(detalle)

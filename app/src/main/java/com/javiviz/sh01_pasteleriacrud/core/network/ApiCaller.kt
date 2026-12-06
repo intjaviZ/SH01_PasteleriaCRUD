@@ -44,6 +44,8 @@ class ApiCaller @Inject constructor(
             codigo == "EMAIL_DUPLICADO" -> DomainError.EmailDuplicado
             codigo == "PASSWORD_DEBIL" -> DomainError.PasswordDebil
             codigo == "TRANSICION_INVALIDA" -> DomainError.TransicionInvalida(mensaje)
+            codigo == "IMAGEN_DEMASIADO_GRANDE" || e.code() == 413 -> DomainError.ImagenDemasiadoGrande
+            codigo == "FORMATO_NO_SOPORTADO" || e.code() == 415 -> DomainError.FormatoImagenNoSoportado
             e.code() == 401 -> DomainError.NoAutenticado
             e.code() == 403 -> DomainError.SinPermiso
             e.code() == 404 -> DomainError.NoEncontrado
