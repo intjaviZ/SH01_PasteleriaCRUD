@@ -2,7 +2,6 @@ package com.javiviz.sh01_pasteleriacrud.features.catalogo.presentation.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,38 +12,47 @@ import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.Configurac
 /** Resume las reglas de tamaño, entrega y pago que valida la API, para que el usuario las conozca antes de pedir. */
 @Composable
 fun TamanosCard(config: ConfiguracionTamanos, modifier: Modifier = Modifier) {
+    val colorTexto = MaterialTheme.colorScheme.onSurfaceVariant
+    val estilo = MaterialTheme.typography.bodyMedium
+
     Column(
-        modifier = modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
-            text = "Porciones: de ${config.porcionesMinimas} a ${config.porcionesMaximas}, de ${config.multiplo} en ${config.multiplo}.",
-            style = MaterialTheme.typography.bodyMedium
+            text = "• Porciones: de ${config.porcionesMinimas} a ${config.porcionesMaximas}, de ${config.multiplo} en ${config.multiplo}.",
+            style = estilo,
+            color = colorTexto
         )
         Text(
-            text = "Desde ${config.umbralDistribucion} porciones puedes dividir el pedido en varias tortas.",
-            style = MaterialTheme.typography.bodyMedium
+            text = "• Desde ${config.umbralDistribucion} porciones puedes dividir el pedido en varias tortas.",
+            style = estilo,
+            color = colorTexto
         )
         Text(
-            text = "Dedicatoria de hasta ${config.dedicatoriaMaxCaracteres} caracteres.",
-            style = MaterialTheme.typography.bodyMedium
+            text = "• Dedicatoria de hasta ${config.dedicatoriaMaxCaracteres} caracteres.",
+            style = estilo,
+            color = colorTexto
         )
         Text(
-            text = "Pide con al menos ${config.margenMinimoEntregaHoras} horas de anticipación.",
-            style = MaterialTheme.typography.bodyMedium
+            text = "• Pide con al menos ${config.margenMinimoEntregaHoras} horas de anticipación.",
+            style = estilo,
+            color = colorTexto
         )
         if (config.tiposEntrega.isNotEmpty()) {
             val entregas = config.tiposEntrega.joinToString(", ") { etiquetaTipoEntrega(it) }
             Text(
-                text = "Entrega disponible: $entregas.",
-                style = MaterialTheme.typography.bodyMedium
+                text = "• Entrega disponible: $entregas.",
+                style = estilo,
+                color = colorTexto
             )
         }
         if (config.metodosPago.isNotEmpty()) {
             val pagos = config.metodosPago.joinToString(", ") { etiquetaMetodoPago(it) }
             Text(
-                text = "Pago: $pagos.",
-                style = MaterialTheme.typography.bodyMedium
+                text = "• Pago: $pagos.",
+                style = estilo,
+                color = colorTexto
             )
         }
     }
