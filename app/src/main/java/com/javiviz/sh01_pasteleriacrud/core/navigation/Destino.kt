@@ -3,6 +3,7 @@ package com.javiviz.sh01_pasteleriacrud.core.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
@@ -90,6 +91,13 @@ object Destinos {
         enDrawer = true
     )
 
+    val Contacto = Destino(
+        ruta = Rutas.CONTACTO,
+        titulo = "Contáctame",
+        icono = Icons.Default.Email,
+        enDrawer = true
+    )
+
     val todos = listOf(
         Publicaciones,
         DetallePublicacion,
@@ -99,7 +107,8 @@ object Destinos {
         Pedidos,
         NuevoPedido,
         DetallePedido,
-        Reportes
+        Reportes,
+        Contacto
     )
 
     fun paraDrawer(rol: Rol): List<Destino> = todos.filter { it.enDrawer && it.permiteA(rol) }

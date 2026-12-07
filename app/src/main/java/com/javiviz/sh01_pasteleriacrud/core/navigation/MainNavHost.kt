@@ -12,6 +12,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.javiviz.sh01_pasteleriacrud.core.model.Usuario
 import com.javiviz.sh01_pasteleriacrud.features.catalogo.presentation.screens.CatalogoScreen
+import com.javiviz.sh01_pasteleriacrud.features.contacto.presentation.screens.ContactoScreen
 import com.javiviz.sh01_pasteleriacrud.features.main.presentation.components.RutaProtegida
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.screens.NuevoPedidoScreen
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.screens.PedidoDetalleScreen
@@ -225,6 +226,12 @@ fun MainNavHost(
         composable(Rutas.REPORTES) {
             RutaProtegida(Destinos.Reportes, rol, volverAInicio) {
                 ReportesScreen()
+            }
+        }
+
+        composable(Rutas.CONTACTO) {
+            RutaProtegida(Destinos.Contacto, rol, volverAInicio) {
+                ContactoScreen(usuario = usuario)
             }
         }
     }

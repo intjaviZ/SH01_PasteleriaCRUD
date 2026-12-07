@@ -22,6 +22,7 @@ object Rutas {
     const val CATALOGO = "catalogo"
     const val PEDIDOS = "pedidos"
     const val REPORTES = "reportes"
+    const val CONTACTO = "contacto"
 
     // ----- Publicaciones (subpantallas) -----
     const val ARG_PUBLICACION_ID = "publicacionId"
