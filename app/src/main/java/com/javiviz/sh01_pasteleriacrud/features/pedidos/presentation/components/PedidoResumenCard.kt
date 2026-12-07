@@ -7,10 +7,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocalShipping
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,9 +31,11 @@ import com.javiviz.sh01_pasteleriacrud.core.ui.comoMoneda
 import com.javiviz.sh01_pasteleriacrud.core.ui.esHoy
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.EstadoPedido
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.PedidoResumen
+import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.TipoEntrega
 
 /**
- * Tarjeta compacta de pedido: número, badge semántico de estado, cliente/pastelería + fecha y total.
+ * Tarjeta compacta de pedido: número, badge semántico, cliente/pastelería + fecha, tipo de entrega,
+ * cantidad de pasteles y total.
  */
 @Composable
 fun PedidoResumenCard(
@@ -46,13 +53,13 @@ fun PedidoResumenCard(
     val entregaHoy = esRepostera && pendiente && pedido.fechaEntregaEsperada.esHoy()
 
     val fechaCorta = pedido.fechaEntregaEsperada.comoFechaHoraCorta()
-    val detalleSecundario = if (esRepostera) {
+    val detallePrincipal = if (esRepostera) {
         "Cliente #${pedido.clienteId} · $fechaCorta"
     } else {
-        val origen = pedido.pasteleria?.nombre
-            ?: if (pedido.totalItems == 1) "1 pastel" else "${pedido.totalItems} pasteles"
-        "$origen · $fechaCorta"
+        val past = pedido.pasteleria?.nombre
+        if (!past.isNullOrBlank()) "$past · $fechaCorta" else fechaCorta
     }
+    val textoPasteles = if (pedido.totalItems == 1) "1 pastel" else "${pedido.totalItems} pasteles"
 
     Card(
         onClick = onClick,
@@ -68,7 +75,7 @@ fun PedidoResumenCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 18.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -108,19 +115,42 @@ fun PedidoResumenCard(
                 EstadoPedidoChip(pedido.estado)
             }
 
+            Text(
+                text = detallePrincipal,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colores.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = detalleSecundario,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colores.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f)
-                )
+                ) {
+                    Icon(
+                        imageVector = if (pedido.tipoEntrega == TipoEntrega.DOMICILIO) {
+                            Icons.Default.LocalShipping
+                        } else {
+                            Icons.Default.Storefront
+                        },
+                        contentDescription = null,
+                        modifier = Modifier.size(15.dp),
+                        tint = colores.onSurfaceVariant
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "${pedido.tipoEntrega.etiqueta()} · $textoPasteles",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colores.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
 
                 Spacer(Modifier.width(12.dp))
                 Text(
