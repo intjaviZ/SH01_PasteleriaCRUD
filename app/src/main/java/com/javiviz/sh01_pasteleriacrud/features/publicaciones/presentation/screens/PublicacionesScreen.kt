@@ -4,13 +4,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
@@ -22,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +33,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,9 +43,16 @@ import com.javiviz.sh01_pasteleriacrud.core.model.Rol
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.EstadoCargando
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.EstadoError
 import com.javiviz.sh01_pasteleriacrud.core.ui.components.EstadoVacio
+import com.javiviz.sh01_pasteleriacrud.features.catalogo.domain.model.PastelCatalogo
+import com.javiviz.sh01_pasteleriacrud.features.publicaciones.domain.model.Publicacion
 import com.javiviz.sh01_pasteleriacrud.features.publicaciones.presentation.components.FiltrosPublicacionesSeccion
 import com.javiviz.sh01_pasteleriacrud.features.publicaciones.presentation.components.PublicacionCard
+import com.javiviz.sh01_pasteleriacrud.features.publicaciones.presentation.viewModel.OpcionOrdenPublicaciones
+import com.javiviz.sh01_pasteleriacrud.features.publicaciones.presentation.viewModel.PublicacionesUiState
 import com.javiviz.sh01_pasteleriacrud.features.publicaciones.presentation.viewModel.PublicacionesViewModel
+import com.javiviz.sh01_pasteleriacrud.ui.theme.SH01_PasteleriaCRUDTheme
+import java.math.BigDecimal
+import java.time.Instant
 
 /**
  * Catálogo visual de publicaciones:
@@ -52,12 +66,11 @@ fun PublicacionesScreen(
     onRefrescado: () -> Unit,
     onPublicacionClick: (Int) -> Unit,
     onNuevaPublicacion: () -> Unit,
+    pasteleriaNombre: String? = null,
     viewModel: PublicacionesViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val esRepostera = rol == Rol.REPOSTERA
-    val error = uiState.error
 
     LaunchedEffect(refrescar) {
         if (refrescar) {
@@ -73,23 +86,84 @@ fun PublicacionesScreen(
         }
     }
 
+    PublicacionesContenido(
+        rol = rol,
+        pasteleriaNombre = pasteleriaNombre,
+        uiState = uiState,
+        snackbarHostState = snackbarHostState,
+        onPasteleriaFiltroChange = viewModel::onPasteleriaFiltroChange,
+        onSaborFiltroChange = viewModel::onSaborFiltroChange,
+        onOrdenChange = viewModel::onOrdenChange,
+        onRecargar = viewModel::recargar,
+        onCargarMas = viewModel::cargarMas,
+        onPublicacionClick = onPublicacionClick,
+        onAlternarVisibilidad = viewModel::alternarVisibilidad,
+        onNuevaPublicacion = onNuevaPublicacion
+    )
+}
+
+@Composable
+private fun PublicacionesContenido(
+    rol: Rol,
+    pasteleriaNombre: String?,
+    uiState: PublicacionesUiState,
+    snackbarHostState: SnackbarHostState,
+    onPasteleriaFiltroChange: (Int?) -> Unit,
+    onSaborFiltroChange: (Int?) -> Unit,
+    onOrdenChange: (OpcionOrdenPublicaciones) -> Unit,
+    onRecargar: () -> Unit,
+    onCargarMas: () -> Unit,
+    onPublicacionClick: (Int) -> Unit,
+    onAlternarVisibilidad: (Publicacion) -> Unit,
+    onNuevaPublicacion: () -> Unit
+) {
+    val colores = MaterialTheme.colorScheme
+    val esRepostera = rol == Rol.REPOSTERA
+    val error = uiState.error
+
+    val textoBadge = when {
+        uiState.cargando && uiState.publicaciones.isEmpty() -> null
+        error != null && uiState.publicaciones.isEmpty() -> null
+        esRepostera && !pasteleriaNombre.isNullOrBlank() -> "$pasteleriaNombre · ${uiState.totalRegistros}"
+        uiState.totalRegistros == 1 -> "1 publicación"
+        else -> "${uiState.totalRegistros} publicaciones"
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
                     text = if (esRepostera) "Mis publicaciones" else "Explorar pasteles",
-                    style = MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = colores.onBackground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
-                if (!uiState.cargando && error == null) {
-                    Text(
-                        text = if (uiState.totalRegistros == 1) {
-                            "1 publicación"
-                        } else {
-                            "${uiState.totalRegistros} publicaciones"
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+
+                if (textoBadge != null) {
+                    Spacer(Modifier.width(12.dp))
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = colores.primaryContainer,
+                        contentColor = colores.onPrimaryContainer
+                    ) {
+                        Text(
+                            text = textoBadge,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
                 }
             }
 
@@ -100,12 +174,12 @@ fun PublicacionesScreen(
                 sabores = uiState.sabores,
                 saborSeleccionadoId = uiState.saborFiltroId,
                 ordenSeleccionado = uiState.ordenSeleccionado,
-                onPasteleriaChange = viewModel::onPasteleriaFiltroChange,
-                onSaborChange = viewModel::onSaborFiltroChange,
-                onOrdenChange = viewModel::onOrdenChange
+                onPasteleriaChange = onPasteleriaFiltroChange,
+                onSaborChange = onSaborFiltroChange,
+                onOrdenChange = onOrdenChange
             )
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(12.dp))
 
             if (uiState.cargando && uiState.publicaciones.isNotEmpty()) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -115,7 +189,7 @@ fun PublicacionesScreen(
                 uiState.cargando && uiState.publicaciones.isEmpty() -> EstadoCargando()
 
                 error != null && uiState.publicaciones.isEmpty() ->
-                    EstadoError(mensaje = error, onReintentar = viewModel::recargar)
+                    EstadoError(mensaje = error, onReintentar = onRecargar)
 
                 uiState.publicaciones.isEmpty() -> {
                     val sinFiltros = uiState.pasteleriaFiltroId == null && uiState.saborFiltroId == null
@@ -145,7 +219,7 @@ fun PublicacionesScreen(
                         top = 4.dp,
                         bottom = if (esRepostera) 88.dp else 16.dp
                     ),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     items(uiState.publicaciones, key = { it.id }) { publicacion ->
                         PublicacionCard(
@@ -153,7 +227,7 @@ fun PublicacionesScreen(
                             rol = rol,
                             procesandoVisibilidad = publicacion.id in uiState.procesandoVisibilidadIds,
                             onClick = { onPublicacionClick(publicacion.id) },
-                            onAlternarVisibilidad = { viewModel.alternarVisibilidad(publicacion) }
+                            onAlternarVisibilidad = { onAlternarVisibilidad(publicacion) }
                         )
                     }
 
@@ -163,7 +237,7 @@ fun PublicacionesScreen(
                                 if (uiState.cargandoMas) {
                                     CircularProgressIndicator()
                                 } else {
-                                    OutlinedButton(onClick = viewModel::cargarMas) {
+                                    OutlinedButton(onClick = onCargarMas) {
                                         Text("Cargar más")
                                     }
                                 }
@@ -176,7 +250,7 @@ fun PublicacionesScreen(
                             Text(
                                 text = error,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error
+                                color = colores.error
                             )
                         }
                     }
@@ -196,9 +270,71 @@ fun PublicacionesScreen(
                 onClick = onNuevaPublicacion,
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
                 text = { Text("Nueva publicación") },
+                containerColor = colores.primary,
+                contentColor = colores.onPrimary,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(16.dp)
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun MisPublicacionesPreview() {
+    SH01_PasteleriaCRUDTheme(darkTheme = false) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            PublicacionesContenido(
+                rol = Rol.REPOSTERA,
+                pasteleriaNombre = "Dulce Ciruela",
+                uiState = PublicacionesUiState(
+                    cargando = false,
+                    totalRegistros = 2,
+                    sabores = listOf(
+                        PastelCatalogo(1, "Vainilla", true, BigDecimal("45.00"), true),
+                        PastelCatalogo(2, "Chocolate", true, BigDecimal("50.00"), true)
+                    ),
+                    publicaciones = listOf(
+                        Publicacion(
+                            id = 1,
+                            pasteleriaId = 1,
+                            pasteleriaNombre = "Dulce Ciruela",
+                            titulo = "Pastel Tres Leches Frutos Rojos",
+                            descripcion = "Bizcocho esponjoso bañado en tres leches con crema batida y frutos del bosque.",
+                            imagenUrl = "",
+                            saborId = 1,
+                            saborNombre = "Vainilla",
+                            porciones = 20,
+                            precioBasePorcion = BigDecimal("45.00"),
+                            activa = true,
+                            fechaPublicacion = Instant.parse("2026-11-10T10:00:00Z")
+                        ),
+                        Publicacion(
+                            id = 2,
+                            pasteleriaId = 1,
+                            pasteleriaNombre = "Dulce Ciruela",
+                            titulo = "Red Velvet con Queso Crema",
+                            descripcion = "Clásico terciopelo rojo con betún suave de queso crema y decoración artesanal.",
+                            imagenUrl = "",
+                            saborId = 2,
+                            saborNombre = "Chocolate",
+                            porciones = 10,
+                            precioBasePorcion = BigDecimal("50.00"),
+                            activa = false,
+                            fechaPublicacion = Instant.parse("2026-11-08T10:00:00Z")
+                        )
+                    )
+                ),
+                snackbarHostState = remember { SnackbarHostState() },
+                onPasteleriaFiltroChange = {},
+                onSaborFiltroChange = {},
+                onOrdenChange = {},
+                onRecargar = {},
+                onCargarMas = {},
+                onPublicacionClick = {},
+                onAlternarVisibilidad = {},
+                onNuevaPublicacion = {}
             )
         }
     }

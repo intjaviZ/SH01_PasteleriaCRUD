@@ -1,14 +1,17 @@
 package com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.components
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.EstadoPedido
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.TipoEntrega
+import com.javiviz.sh01_pasteleriacrud.ui.theme.pasteleriaColors
 
 fun EstadoPedido.etiqueta(): String = when (this) {
     EstadoPedido.PENDIENTE_PRECIO -> "Por cotizar"
@@ -26,34 +29,27 @@ fun TipoEntrega.etiqueta(): String = when (this) {
 
 @Composable
 fun EstadoPedidoChip(estado: EstadoPedido, modifier: Modifier = Modifier) {
-    val colores = MaterialTheme.colorScheme
-    val fondo = when (estado) {
-        EstadoPedido.PENDIENTE_PRECIO -> colores.surfaceVariant
-        EstadoPedido.COTIZADO -> colores.secondaryContainer
-        EstadoPedido.ORDENADO -> colores.tertiaryContainer
-        EstadoPedido.PAGADO -> colores.primaryContainer
-        EstadoPedido.ENTREGADO -> colores.secondaryContainer
-        EstadoPedido.CANCELADO -> colores.errorContainer
-    }
-    val contenido = when (estado) {
-        EstadoPedido.PENDIENTE_PRECIO -> colores.onSurfaceVariant
-        EstadoPedido.COTIZADO -> colores.onSecondaryContainer
-        EstadoPedido.ORDENADO -> colores.onTertiaryContainer
-        EstadoPedido.PAGADO -> colores.onPrimaryContainer
-        EstadoPedido.ENTREGADO -> colores.onSecondaryContainer
-        EstadoPedido.CANCELADO -> colores.onErrorContainer
+    val estados = MaterialTheme.pasteleriaColors
+    val coloresEstado = when (estado) {
+        EstadoPedido.PENDIENTE_PRECIO -> estados.porCotizar
+        EstadoPedido.COTIZADO -> estados.cotizado
+        EstadoPedido.ORDENADO -> estados.ordenado
+        EstadoPedido.PAGADO -> estados.pagado
+        EstadoPedido.ENTREGADO -> estados.entregado
+        EstadoPedido.CANCELADO -> estados.cancelado
     }
 
     Surface(
         modifier = modifier,
-        shape = MaterialTheme.shapes.small,
-        color = fondo,
-        contentColor = contenido
+        shape = RoundedCornerShape(50),
+        color = coloresEstado.fondo,
+        contentColor = coloresEstado.texto
     ) {
         Text(
             text = estado.etiqueta(),
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
         )
     }
 }

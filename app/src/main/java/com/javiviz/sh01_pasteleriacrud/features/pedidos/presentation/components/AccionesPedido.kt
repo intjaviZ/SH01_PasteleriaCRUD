@@ -3,16 +3,26 @@ package com.javiviz.sh01_pasteleriacrud.features.pedidos.presentation.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.javiviz.sh01_pasteleriacrud.core.model.Rol
-import com.javiviz.sh01_pasteleriacrud.core.ui.components.BotonPrincipal
 import com.javiviz.sh01_pasteleriacrud.features.pedidos.domain.model.EstadoPedido
+
+fun tieneAccionesDisponibles(estado: EstadoPedido, rol: Rol): Boolean {
+    val puedeCotizar = rol == Rol.REPOSTERA && estado.puedeCotizar()
+    val puedeAceptar = rol == Rol.CLIENTE && estado.puedeAceptarCotizacion()
+    val puedePagar = rol == Rol.REPOSTERA && estado.puedePagar()
+    val puedeEntregar = rol == Rol.REPOSTERA && estado.puedeEntregar()
+    val puedeCancelar = estado.puedeCancelarPor(rol)
+    return puedeCotizar || puedeAceptar || puedePagar || puedeEntregar || puedeCancelar
+}
 
 /**
  * Botones según rol y estado (contrato v1.3):
@@ -31,6 +41,8 @@ fun AccionesPedido(
     onCancelar: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colores = MaterialTheme.colorScheme
+    val shapeBoton = MaterialTheme.shapes.small
     val puedeCotizar = rol == Rol.REPOSTERA && estado.puedeCotizar()
     val puedeAceptar = rol == Rol.CLIENTE && estado.puedeAceptarCotizacion()
     val puedePagar = rol == Rol.REPOSTERA && estado.puedePagar()
@@ -39,26 +51,34 @@ fun AccionesPedido(
 
     if (!puedeCotizar && !puedeAceptar && !puedePagar && !puedeEntregar && !puedeCancelar) return
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (puedeCotizar) {
-            BotonPrincipal(
+            BotonAccionPrimaria(
                 texto = if (estado == EstadoPedido.COTIZADO) "Recotizar pedido" else "Cotizar pedido",
-                onClick = onCotizar,
-                enabled = !procesando
+                enabled = !procesando,
+                onClick = onCotizar
             )
         }
         if (puedeAceptar) {
-            BotonPrincipal(
+            BotonAccionPrimaria(
                 texto = "Aceptar cotización",
-                onClick = onAceptarCotizacion,
-                enabled = !procesando
+                enabled = !procesando,
+                onClick = onAceptarCotizacion
             )
         }
         if (puedePagar) {
-            BotonPrincipal(texto = "Registrar pago", onClick = onPagar, enabled = !procesando)
+            BotonAccionPrimaria(
+                texto = "Registrar pago",
+                enabled = !procesando,
+                onClick = onPagar
+            )
         }
         if (puedeEntregar) {
-            BotonPrincipal(texto = "Marcar como entregado", onClick = onEntregar, enabled = !procesando)
+            BotonAccionPrimaria(
+                texto = "Marcar como entregado",
+                enabled = !procesando,
+                onClick = onEntregar
+            )
         }
         if (puedeCancelar) {
             val etiquetaCancelar = if (rol == Rol.CLIENTE && estado == EstadoPedido.COTIZADO) {
@@ -66,14 +86,50 @@ fun AccionesPedido(
             } else {
                 "Cancelar pedido"
             }
-            OutlinedButton(
+            Button(
                 onClick = onCancelar,
                 enabled = !procesando,
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                modifier = Modifier.fillMaxWidth()
+                shape = shapeBoton,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colores.errorContainer,
+                    contentColor = colores.onErrorContainer
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 0.dp
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
             ) {
-                Text(etiquetaCancelar)
+                Text(
+                    text = etiquetaCancelar,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun BotonAccionPrimaria(
+    texto: String,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = MaterialTheme.shapes.small,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp)
+    ) {
+        Text(
+            text = texto,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }

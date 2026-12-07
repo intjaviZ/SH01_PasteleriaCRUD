@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.javiviz.sh01_pasteleriacrud.core.ui.comoMoneda
 import com.javiviz.sh01_pasteleriacrud.features.reportes.domain.model.ResumenVentas
 
-/** Cinco métricas; cada una toma su color del tema: morado, menta, rosa, celeste y rojo. */
+/** Cinco métricas con los colores del tema "Ciruela & Vainilla". */
 @Composable
 fun ResumenVentasSeccion(resumen: ResumenVentas, modifier: Modifier = Modifier) {
     val colores = MaterialTheme.colorScheme
@@ -28,8 +28,8 @@ fun ResumenVentasSeccion(resumen: ResumenVentas, modifier: Modifier = Modifier) 
         TarjetaMetrica(
             titulo = "Ventas totales",
             valor = resumen.totalVentas.comoMoneda(),
-            fondo = colores.primaryContainer,
-            contenido = colores.onPrimaryContainer,
+            fondo = colores.primary,
+            contenido = colores.onPrimary,
             destacada = true,
             modifier = Modifier.fillMaxWidth()
         )

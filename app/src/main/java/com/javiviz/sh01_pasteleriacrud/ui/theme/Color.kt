@@ -3,107 +3,159 @@ package com.javiviz.sh01_pasteleriacrud.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /*
- * Paleta de pastelería. Cada tono de contraste tiene un rol fijo en los dos modos:
+ * Paleta "Ciruela & Vainilla" para Pastelería.
  *
- *   Morado      -> primary    (acciones principales, barra superior, selección)
- *   Verde menta -> secondary  (confirmaciones, estados "entregado")
- *   Rosa        -> tertiary   (acentos, estados "ordenado")
- *   Celeste     -> superficies (tarjetas, campos, divisores)
+ * 1. Marca y Acento:
+ *    - 600-Ciruela (#6D3B8E)       -> primary (CTA, header activo, card principal)
+ *    - 700-Ciruela-Oscuro (#522A6E)-> secondary / énfasis fuerte / onPrimaryContainer
+ *    - 100-Lavanda-Suave (#F3ECF8) -> primaryContainer / secondaryContainer (chips activos, badges)
+ *    - Frambuesa (#D96B8A)         -> tertiary (acento dulce, detalles, indicadores)
+ *    - Crema-Vainilla (#FFF6EC)    -> tertiaryContainer / secciones cálidas y destacados
  *
- * Los textos siempre usan el color "on..." de su fondo: oscuro sobre fondos claros y
- * claro sobre fondos oscuros. Todas las parejas texto/fondo cumplen contraste AA (4.5:1).
+ * 2. Superficies, Bordes y Tipografía:
+ *    - Porcelana (#FAF7F5)         -> background / surface
+ *    - Blanco (#FFFFFF)            -> cards, inputs y modales
+ *    - Subtle (#EAE2DC)            -> outlineVariant (bordes de cards e inputs)
+ *    - Cacao (#241C24)             -> onBackground / onSurface (títulos y texto principal)
+ *    - Secondary (#6E626C)         -> onSurfaceVariant (subtítulos, fechas y descripciones)
+ *
+ * 3. Estados de Pedido (Semánticos WCAG AA):
+ *    - Ordenado:  #FEF3C7 / #92400E
+ *    - Pagado:    #E0F2FE / #075985
+ *    - Entregado: #DCFCE7 / #166534
+ *    - Cancelado: #FEE2E2 / #991B1B
  */
+
+// ───────────────── TOKENS BASE "CIRUELA & VAINILLA" ─────────────────
+
+// 1. Colores de Marca y Acento
+val Ciruela600 = Color(0xFF6D3B8E)
+val CiruelaOscuro700 = Color(0xFF522A6E)
+val LavandaSuave100 = Color(0xFFF3ECF8)
+val Frambuesa = Color(0xFFD96B8A)
+val CremaVainilla = Color(0xFFFFF6EC)
+
+// 2. Superficies, Bordes y Tipografía
+val PorcelanaBackground = Color(0xFFFAF7F5)
+val CardWhite = Color(0xFFFFFFFF)
+val SubtleBorder = Color(0xFFEAE2DC)
+val CacaoPrimaryText = Color(0xFF241C24)
+val SecondaryText = Color(0xFF6E626C)
+
+// 3. Estados de Pedido (Semánticos - Modo Claro)
+val OrderedBg = Color(0xFFFEF3C7)
+val OrderedText = Color(0xFF92400E)
+val PaidBg = Color(0xFFE0F2FE)
+val PaidText = Color(0xFF075985)
+val DeliveredBg = Color(0xFFDCFCE7)
+val DeliveredText = Color(0xFF166534)
+val CancelledBg = Color(0xFFFEE2E2)
+val CancelledText = Color(0xFF991B1B)
+val PendingQuoteBg = Color(0xFFF3ECE7)
+val PendingQuoteText = Color(0xFF5C505A)
+
+// Estados de Pedido (Semánticos - Modo Oscuro, alto contraste WCAG AA)
+val DarkOrderedBg = Color(0xFF422808)
+val DarkOrderedText = Color(0xFFFDE68A)
+val DarkPaidBg = Color(0xFF0C2D48)
+val DarkPaidText = Color(0xFFBAE6FD)
+val DarkDeliveredBg = Color(0xFF0E331D)
+val DarkDeliveredText = Color(0xFFBBF7D0)
+val DarkCancelledBg = Color(0xFF451212)
+val DarkCancelledText = Color(0xFFFECACA)
+val DarkPendingQuoteBg = Color(0xFF332B33)
+val DarkPendingQuoteText = Color(0xFFD4C8D2)
 
 // ───────────────────────── MODO CLARO ─────────────────────────
 
-// Morado
-val LightPrimary = Color(0xFF6B46A1)
-val LightOnPrimary = Color(0xFFFFFFFF)
-val LightPrimaryContainer = Color(0xFFEBDDFF)
-val LightOnPrimaryContainer = Color(0xFF2A0A52)
+// Ciruela (Marca principal)
+val LightPrimary = Ciruela600
+val LightOnPrimary = CardWhite
+val LightPrimaryContainer = LavandaSuave100
+val LightOnPrimaryContainer = CiruelaOscuro700
 
-// Verde menta
-val LightSecondary = Color(0xFF1F7A5C)
-val LightOnSecondary = Color(0xFFFFFFFF)
-val LightSecondaryContainer = Color(0xFFBFF0DD)
-val LightOnSecondaryContainer = Color(0xFF00201A)
+// Ciruela oscuro + Lavanda suave (Chips activos, navegación seleccionada, énfasis)
+val LightSecondary = CiruelaOscuro700
+val LightOnSecondary = CardWhite
+val LightSecondaryContainer = LavandaSuave100
+val LightOnSecondaryContainer = CiruelaOscuro700
 
-// Rosa
-val LightTertiary = Color(0xFFA83A67)
-val LightOnTertiary = Color(0xFFFFFFFF)
-val LightTertiaryContainer = Color(0xFFFFD8E6)
-val LightOnTertiaryContainer = Color(0xFF3B0A20)
+// Frambuesa + Crema Vainilla (Acento dulce y secciones cálidas destacadas)
+val LightTertiary = Frambuesa
+val LightOnTertiary = CacaoPrimaryText
+val LightTertiaryContainer = CremaVainilla
+val LightOnTertiaryContainer = CacaoPrimaryText
 
-// Error
-val LightError = Color(0xFFBA1A1A)
-val LightOnError = Color(0xFFFFFFFF)
-val LightErrorContainer = Color(0xFFFFDAD6)
-val LightOnErrorContainer = Color(0xFF410002)
+// Error / Cancelado
+val LightError = CancelledText
+val LightOnError = CardWhite
+val LightErrorContainer = CancelledBg
+val LightOnErrorContainer = CancelledText
 
-// Fondos y superficies (celeste en las capas altas)
-val LightBackground = Color(0xFFFFF9FC)
-val LightOnBackground = Color(0xFF1E1A22)
-val LightSurface = Color(0xFFFFF9FC)
-val LightOnSurface = Color(0xFF1E1A22)
-val LightSurfaceVariant = Color(0xFFDCEBF8)
-val LightOnSurfaceVariant = Color(0xFF3F4A55)
-val LightSurfaceDim = Color(0xFFE6DEE8)
-val LightSurfaceBright = Color(0xFFFFF9FC)
-val LightSurfaceContainerLowest = Color(0xFFFFFFFF)
-val LightSurfaceContainerLow = Color(0xFFFBF2F8)
-val LightSurfaceContainer = Color(0xFFF5EDF6)
-val LightSurfaceContainerHigh = Color(0xFFE8F1FA)
-val LightSurfaceContainerHighest = Color(0xFFDCEBF8)
+// Fondos y superficies (Porcelana cálido + tarjetas blancas)
+val LightBackground = PorcelanaBackground
+val LightOnBackground = CacaoPrimaryText
+val LightSurface = PorcelanaBackground
+val LightOnSurface = CacaoPrimaryText
+val LightSurfaceVariant = Color(0xFFF3ECE7)
+val LightOnSurfaceVariant = SecondaryText
+val LightSurfaceDim = SubtleBorder
+val LightSurfaceBright = CardWhite
+val LightSurfaceContainerLowest = CardWhite
+val LightSurfaceContainerLow = CardWhite
+val LightSurfaceContainer = CremaVainilla
+val LightSurfaceContainerHigh = CardWhite
+val LightSurfaceContainerHighest = CardWhite
 
-val LightOutline = Color(0xFF6F7A86)
-val LightOutlineVariant = Color(0xFFC3D3E2)
-val LightInverseSurface = Color(0xFF332F37)
-val LightInverseOnSurface = Color(0xFFF6EEF8)
-val LightInversePrimary = Color(0xFFD5BBFF)
+val LightOutline = Color(0xFF9C8F98)
+val LightOutlineVariant = SubtleBorder
+val LightInverseSurface = CacaoPrimaryText
+val LightInverseOnSurface = PorcelanaBackground
+val LightInversePrimary = Color(0xFFD5B3F0)
 
 // ───────────────────────── MODO OSCURO ─────────────────────────
 
-// Morado (lavanda, para que destaque sobre fondo oscuro)
-val DarkPrimary = Color(0xFFD5BBFF)
-val DarkOnPrimary = Color(0xFF3B1470)
-val DarkPrimaryContainer = Color(0xFF54307F)
-val DarkOnPrimaryContainer = Color(0xFFEBDDFF)
+// Ciruela luminosa sobre cacao oscuro
+val DarkPrimary = Color(0xFFD5B3F0)
+val DarkOnPrimary = Color(0xFF3A1654)
+val DarkPrimaryContainer = CiruelaOscuro700
+val DarkOnPrimaryContainer = LavandaSuave100
 
-// Verde menta
-val DarkSecondary = Color(0xFF8EDBBE)
-val DarkOnSecondary = Color(0xFF00382A)
-val DarkSecondaryContainer = Color(0xFF00513F)
-val DarkOnSecondaryContainer = Color(0xFFBFF0DD)
+// Lavanda suave en modo oscuro
+val DarkSecondary = Color(0xFFD8C2E8)
+val DarkOnSecondary = Color(0xFF392349)
+val DarkSecondaryContainer = Color(0xFF422854)
+val DarkOnSecondaryContainer = LavandaSuave100
 
-// Rosa
-val DarkTertiary = Color(0xFFFFB0CE)
-val DarkOnTertiary = Color(0xFF5E1135)
-val DarkTertiaryContainer = Color(0xFF7E2A4C)
-val DarkOnTertiaryContainer = Color(0xFFFFD8E6)
+// Frambuesa + Crema Vainilla adaptadas a modo oscuro
+val DarkTertiary = Color(0xFFF29BB3)
+val DarkOnTertiary = Color(0xFF4D1528)
+val DarkTertiaryContainer = Color(0xFF3A2C25)
+val DarkOnTertiaryContainer = CremaVainilla
 
-// Error
-val DarkError = Color(0xFFFFB4AB)
-val DarkOnError = Color(0xFF690005)
-val DarkErrorContainer = Color(0xFF93000A)
-val DarkOnErrorContainer = Color(0xFFFFDAD6)
+// Error / Cancelado oscuro
+val DarkError = Color(0xFFFCA5A5)
+val DarkOnError = Color(0xFF5C1010)
+val DarkErrorContainer = DarkCancelledBg
+val DarkOnErrorContainer = DarkCancelledText
 
-// Fondos y superficies (celeste oscuro en las capas altas)
-val DarkBackground = Color(0xFF151218)
-val DarkOnBackground = Color(0xFFE8E0EB)
-val DarkSurface = Color(0xFF151218)
-val DarkOnSurface = Color(0xFFE8E0EB)
-val DarkSurfaceVariant = Color(0xFF2A3744)
-val DarkOnSurfaceVariant = Color(0xFFC5D3DF)
-val DarkSurfaceDim = Color(0xFF151218)
-val DarkSurfaceBright = Color(0xFF3B383E)
-val DarkSurfaceContainerLowest = Color(0xFF100D13)
-val DarkSurfaceContainerLow = Color(0xFF1D1A20)
-val DarkSurfaceContainer = Color(0xFF221E25)
-val DarkSurfaceContainerHigh = Color(0xFF232C36)
-val DarkSurfaceContainerHighest = Color(0xFF2A3744)
+// Fondos y superficies (Cacao profundo basado en #241C24)
+val DarkBackground = Color(0xFF171217)
+val DarkOnBackground = Color(0xFFF5EFF2)
+val DarkSurface = Color(0xFF171217)
+val DarkOnSurface = Color(0xFFF5EFF2)
+val DarkSurfaceVariant = Color(0xFF2E262E)
+val DarkOnSurfaceVariant = Color(0xFFC9BDC6)
+val DarkSurfaceDim = Color(0xFF120E12)
+val DarkSurfaceBright = Color(0xFF3B323B)
+val DarkSurfaceContainerLowest = Color(0xFF110D11)
+val DarkSurfaceContainerLow = Color(0xFF1F181F)
+val DarkSurfaceContainer = CacaoPrimaryText
+val DarkSurfaceContainerHigh = Color(0xFF2B222B)
+val DarkSurfaceContainerHighest = CacaoPrimaryText
 
-val DarkOutline = Color(0xFF8E9AA6)
-val DarkOutlineVariant = Color(0xFF3F4A57)
-val DarkInverseSurface = Color(0xFFE8E0EB)
-val DarkInverseOnSurface = Color(0xFF332F37)
-val DarkInversePrimary = Color(0xFF6B46A1)
+val DarkOutline = Color(0xFF938690)
+val DarkOutlineVariant = Color(0xFF3D343C)
+val DarkInverseSurface = PorcelanaBackground
+val DarkInverseOnSurface = CacaoPrimaryText
+val DarkInversePrimary = Ciruela600
