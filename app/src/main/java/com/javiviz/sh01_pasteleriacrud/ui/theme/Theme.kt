@@ -10,8 +10,72 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+
+/** Par fondo/texto con alto contraste WCAG AA para chips y badges semánticos. */
+@Immutable
+data class EstadoBadgeColors(
+    val fondo: Color,
+    val texto: Color
+)
+
+/** Colores extendidos de la paleta "Ciruela & Vainilla" (acentos y estados de pedido). */
+@Immutable
+data class PasteleriaColors(
+    val ciruelaOscuro: Color,
+    val lavandaSuave: Color,
+    val frambuesa: Color,
+    val cremaVainilla: Color,
+    val bordeSutil: Color,
+    val porCotizar: EstadoBadgeColors,
+    val cotizado: EstadoBadgeColors,
+    val ordenado: EstadoBadgeColors,
+    val pagado: EstadoBadgeColors,
+    val entregado: EstadoBadgeColors,
+    val cancelado: EstadoBadgeColors
+)
+
+private val LightPasteleriaColors = PasteleriaColors(
+    ciruelaOscuro = CiruelaOscuro700,
+    lavandaSuave = LavandaSuave100,
+    frambuesa = Frambuesa,
+    cremaVainilla = CremaVainilla,
+    bordeSutil = SubtleBorder,
+    porCotizar = EstadoBadgeColors(fondo = PendingQuoteBg, texto = PendingQuoteText),
+    cotizado = EstadoBadgeColors(fondo = LavandaSuave100, texto = CiruelaOscuro700),
+    ordenado = EstadoBadgeColors(fondo = OrderedBg, texto = OrderedText),
+    pagado = EstadoBadgeColors(fondo = PaidBg, texto = PaidText),
+    entregado = EstadoBadgeColors(fondo = DeliveredBg, texto = DeliveredText),
+    cancelado = EstadoBadgeColors(fondo = CancelledBg, texto = CancelledText)
+)
+
+private val DarkPasteleriaColors = PasteleriaColors(
+    ciruelaOscuro = DarkPrimary,
+    lavandaSuave = DarkSecondaryContainer,
+    frambuesa = DarkTertiary,
+    cremaVainilla = DarkTertiaryContainer,
+    bordeSutil = DarkOutlineVariant,
+    porCotizar = EstadoBadgeColors(fondo = DarkPendingQuoteBg, texto = DarkPendingQuoteText),
+    cotizado = EstadoBadgeColors(fondo = CiruelaOscuro700, texto = LavandaSuave100),
+    ordenado = EstadoBadgeColors(fondo = DarkOrderedBg, texto = DarkOrderedText),
+    pagado = EstadoBadgeColors(fondo = DarkPaidBg, texto = DarkPaidText),
+    entregado = EstadoBadgeColors(fondo = DarkDeliveredBg, texto = DarkDeliveredText),
+    cancelado = EstadoBadgeColors(fondo = DarkCancelledBg, texto = DarkCancelledText)
+)
+
+val LocalPasteleriaColors = staticCompositionLocalOf { LightPasteleriaColors }
+
+@Suppress("UnusedReceiverParameter")
+val MaterialTheme.pasteleriaColors: PasteleriaColors
+    @Composable
+    @ReadOnlyComposable
+    get() = LocalPasteleriaColors.current
 
 private val LightColorScheme = lightColorScheme(
     primary = LightPrimary,
@@ -99,7 +163,7 @@ private val PasteleriaShapes = Shapes(
 )
 
 /**
- * Tema de la app. Sigue el modo claro/oscuro del sistema.
+ * Tema "Ciruela & Vainilla" de la pastelería. Sigue el modo claro/oscuro del sistema.
  * dynamicColor está apagado a propósito: con Android 12+ reemplazaría la paleta de la pastelería
  * por los colores del fondo de pantalla del usuario.
  */
@@ -117,11 +181,14 @@ fun SH01_PasteleriaCRUDTheme(
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
+    val pasteleriaColors = if (darkTheme) DarkPasteleriaColors else LightPasteleriaColors
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography, // el de Type.kt, sin cambios
-        shapes = PasteleriaShapes,
-        content = content
-    )
+    CompositionLocalProvider(LocalPasteleriaColors provides pasteleriaColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            shapes = PasteleriaShapes,
+            content = content
+        )
+    }
 }
