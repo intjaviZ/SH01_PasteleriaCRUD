@@ -27,6 +27,8 @@ import com.javiviz.sh01_pasteleriacrud.features.signup.presentation.screens.Sign
  */
 @Composable
 fun AppNavHost(
+    pedidoIdNotificacion: Int? = null,
+    onPedidoNotificacionConsumido: () -> Unit = {},
     viewModel: MainViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -93,7 +95,13 @@ fun AppNavHost(
         composable(Rutas.MAIN) {
             val usuario = (uiState as? MainUiState.Autenticado)?.usuario
             if (usuario != null) {
-                MainScreen(usuario = usuario, onCerrarSesion = viewModel::cerrarSesion)
+                MainScreen(
+                    usuario = usuario,
+                    pedidoIdNotificacion = pedidoIdNotificacion,
+                    onPedidoNotificacionConsumido = onPedidoNotificacionConsumido,
+                    onPermisoNotificacionesConcedido = viewModel::sincronizarTokenDispositivo,
+                    onCerrarSesion = viewModel::cerrarSesion
+                )
             } else {
                 // Instante entre cerrar sesión y salir hacia el login.
                 Box {}

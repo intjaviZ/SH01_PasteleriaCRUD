@@ -1,6 +1,7 @@
 package com.javiviz.sh01_pasteleriacrud.core.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,11 +28,23 @@ import com.javiviz.sh01_pasteleriacrud.features.reportes.presentation.screens.Re
 fun MainNavHost(
     navController: NavHostController,
     usuario: Usuario,
+    pedidoIdNotificacion: Int? = null,
+    onPedidoNotificacionConsumido: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val rol = usuario.rol
     val volverAInicio: () -> Unit = {
         navController.popBackStack(Rutas.PEDIDOS, inclusive = false)
+    }
+
+    // Deep-link desde notificación push: abre pedido_detalle/{pedidoId} fresco y refresca la lista.
+    LaunchedEffect(pedidoIdNotificacion) {
+        val id = pedidoIdNotificacion ?: return@LaunchedEffect
+        navController.marcarPedidosParaRefrescar()
+        navController.navigate(Rutas.detallePedido(id)) {
+            popUpTo(Rutas.PEDIDOS) { inclusive = false }
+        }
+        onPedidoNotificacionConsumido()
     }
 
     NavHost(
