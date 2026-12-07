@@ -154,6 +154,7 @@ fun MainNavHost(
             RutaProtegida(Destinos.Pedidos, rol, volverAInicio) {
                 PedidosScreen(
                     rol = rol,
+                    pasteleriaNombre = usuario.pasteleriaNombre,
                     refrescar = refrescar,
                     onRefrescado = { entry.savedStateHandle[Rutas.CLAVE_REFRESCAR_PEDIDOS] = false },
                     onPedidoClick = { id -> navController.navigate(Rutas.detallePedido(id)) },
