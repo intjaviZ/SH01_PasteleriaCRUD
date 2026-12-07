@@ -1,38 +1,49 @@
 package com.javiviz.sh01_pasteleriacrud.features.publicaciones.presentation.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cake
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.javiviz.sh01_pasteleriacrud.core.model.Rol
 import com.javiviz.sh01_pasteleriacrud.core.ui.comoMoneda
 import com.javiviz.sh01_pasteleriacrud.features.publicaciones.domain.model.Publicacion
+import com.javiviz.sh01_pasteleriacrud.ui.theme.pasteleriaColors
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PublicacionCard(
     publicacion: Publicacion,
@@ -42,17 +53,25 @@ fun PublicacionCard(
     onAlternarVisibilidad: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colores = MaterialTheme.colorScheme
+    val estados = MaterialTheme.pasteleriaColors
+
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = colores.surfaceContainerHighest,
+            contentColor = colores.onSurface
+        ),
+        border = BorderStroke(1.dp, colores.outlineVariant)
     ) {
         Column {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(180.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .height(192.dp)
+                    .background(colores.surfaceVariant)
             ) {
                 AsyncImage(
                     model = publicacion.imagenUrl,
@@ -62,36 +81,42 @@ fun PublicacionCard(
                 )
 
                 if (rol == Rol.REPOSTERA) {
-                    val fondo = if (publicacion.activa) {
-                        MaterialTheme.colorScheme.primaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.errorContainer
-                    }
-                    val texto = if (publicacion.activa) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onErrorContainer
-                    }
+                    val badge = if (publicacion.activa) estados.entregado else estados.cancelado
                     Surface(
-                        color = fondo,
-                        contentColor = texto,
-                        shape = MaterialTheme.shapes.small,
+                        color = badge.fondo,
+                        contentColor = badge.texto,
+                        shape = RoundedCornerShape(50),
+                        shadowElevation = 2.dp,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
-                            .padding(10.dp)
+                            .padding(12.dp)
                     ) {
-                        Text(
-                            text = if (publicacion.activa) "Publicada" else "Oculta",
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(badge.texto)
+                            )
+                            Text(
+                                text = if (publicacion.activa) "Publicada" else "Oculta",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
                 }
             }
 
             Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -101,47 +126,82 @@ fun PublicacionCard(
                     Text(
                         text = publicacion.titulo,
                         style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = colores.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
-                    Spacer(Modifier.size(8.dp))
+                    Spacer(Modifier.width(10.dp))
                     Text(
                         text = publicacion.precioTotal.comoMoneda(),
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        fontWeight = FontWeight.Bold,
+                        color = colores.primary
                     )
                 }
 
-                Text(
-                    text = "Para ${publicacion.porciones} porciones · ${publicacion.precioBasePorcion.comoMoneda()} c/u",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (rol == Rol.CLIENTE) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = colores.tertiaryContainer,
+                        contentColor = colores.onTertiaryContainer,
+                        border = BorderStroke(1.dp, colores.outlineVariant)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Cake,
+                                contentDescription = null,
+                                modifier = Modifier.size(13.dp),
+                                tint = colores.tertiary
+                            )
+                            Text(
+                                text = if (rol == Rol.REPOSTERA) {
+                                    "Sabor base: ${publicacion.saborNombre}"
+                                } else {
+                                    publicacion.saborNombre
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = "Para ${publicacion.porciones} porciones · ${publicacion.precioBasePorcion.comoMoneda()} c/u",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colores.onSurfaceVariant
+                    )
+                }
+
+                if (rol == Rol.CLIENTE) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         Icon(
                             imageVector = Icons.Default.Storefront,
                             contentDescription = null,
                             modifier = Modifier.size(15.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = colores.onSurfaceVariant
                         )
                         Text(
-                            text = "${publicacion.pasteleriaNombre} · ${publicacion.saborNombre}",
+                            text = publicacion.pasteleriaNombre,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = colores.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
-                        )
-                    } else {
-                        Text(
-                            text = "Sabor base: ${publicacion.saborNombre}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -150,13 +210,18 @@ fun PublicacionCard(
                     Text(
                         text = publicacion.descripcion,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = colores.onSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
 
                 if (rol == Rol.REPOSTERA) {
+                    HorizontalDivider(
+                        color = colores.outlineVariant,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
@@ -165,23 +230,39 @@ fun PublicacionCard(
                         if (procesandoVisibilidad) {
                             CircularProgressIndicator(
                                 modifier = Modifier
-                                    .padding(8.dp)
+                                    .padding(vertical = 6.dp, horizontal = 12.dp)
                                     .size(20.dp),
                                 strokeWidth = 2.dp
                             )
                         } else {
-                            TextButton(onClick = onAlternarVisibilidad) {
-                                Icon(
-                                    imageVector = if (publicacion.activa) {
-                                        Icons.Default.VisibilityOff
-                                    } else {
-                                        Icons.Default.Visibility
-                                    },
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(Modifier.size(6.dp))
-                                Text(if (publicacion.activa) "Despublicar" else "Publicar")
+                            val esActiva = publicacion.activa
+                            Surface(
+                                onClick = onAlternarVisibilidad,
+                                shape = RoundedCornerShape(50),
+                                color = if (esActiva) colores.surfaceContainerLowest else colores.primaryContainer,
+                                contentColor = if (esActiva) colores.onSurfaceVariant else colores.onPrimaryContainer,
+                                border = if (esActiva) BorderStroke(1.dp, colores.outlineVariant) else null
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (esActiva) {
+                                            Icons.Default.VisibilityOff
+                                        } else {
+                                            Icons.Default.Visibility
+                                        },
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Text(
+                                        text = if (esActiva) "Despublicar" else "Publicar",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
                             }
                         }
                     }

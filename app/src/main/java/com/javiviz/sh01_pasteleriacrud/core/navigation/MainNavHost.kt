@@ -60,6 +60,7 @@ fun MainNavHost(
             RutaProtegida(Destinos.Publicaciones, rol, volverAInicio) {
                 PublicacionesScreen(
                     rol = rol,
+                    pasteleriaNombre = usuario.pasteleriaNombre,
                     refrescar = refrescar,
                     onRefrescado = {
                         entry.savedStateHandle[Rutas.CLAVE_REFRESCAR_PUBLICACIONES] = false
